@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Solve the classic fox, chicken and grain puzzle in this retro Acorn-inspired logic game.">
+<title>River Crossing | Retro Arcade</title><link rel="stylesheet" href="css/river.css">
+</head>
+<body><main>
+<header><a href="../../index.html">← Retro Arcade</a><h1>River Crossing</h1><p class="sub">A classic logic puzzle • Acorn-inspired tribute</p></header>
+<div class="stats"><span>Crossings <strong id="count">0</strong></span><span>Best possible <strong>7</strong></span><span>Boat <strong id="bank">LEFT</strong></span></div>
+<div class="scene"><svg id="river" viewBox="0 0 480 230" role="img" aria-label="River with left and right banks, farmer, fox, chicken, grain and boat">
+<defs>
+<pattern id="water" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#1845b0"/><path d="M5 5h14m12 13h12" stroke="#5dd4f4" stroke-width="2"/></pattern>
+<symbol id="fox" viewBox="0 0 48 48"><path fill="#f7a53c" d="M3 23h8v-7h22v-8h5v6h6v11h-7v9h-6v8h-5v-9H15v9h-5V30H3z"/><path fill="#fff3c5" d="M3 23h8v7H3zm31-4h10v6H34z"/><path fill="#181a1b" d="M37 16h3v3h-3zm6 5h4v4h-4z"/></symbol>
+<symbol id="chicken" viewBox="0 0 48 48"><path fill="#fff3c5" d="M6 16h7v7h7v-6h9V8h13v16h-7v11H11v-6H6z"/><path fill="#ef5241" d="M29 4h4v5h5V3h4v6H29z"/><path fill="#f7a53c" d="M42 14h6v5h-6zM19 35h4v7h-6v3h9v-10zm9 0h4v10h-9v-3h5z"/><rect x="36" y="12" width="3" height="3" fill="#181a1b"/></symbol>
+<symbol id="grain" viewBox="0 0 48 48"><path fill="#e5b75c" stroke="#181a1b" stroke-width="2" d="M15 5h18l-5 9 10 12v13l-5 4H15l-5-4V26l10-12z"/><path d="M18 14h12M24 21v14m-6-10 6 4 6-4m-6 9 6-4" fill="none" stroke="#92622c" stroke-width="2"/></symbol>
+<symbol id="farmer" viewBox="0 0 48 48"><path fill="#f5bf80" d="M17 8h14v11H17zM7 23h8v8H7zm26 0h8v8h-8z"/><path fill="#efca62" d="M13 6h22v5H13zm5-4h12v5H18z"/><path fill="#d95d42" d="M14 20h20v15H14z"/><path fill="#27323b" d="M15 34h8v12H12v-4h3zm11 0h8v8h4v4H26zM27 12h3v3h-3z"/></symbol>
+</defs>
+<rect width="480" height="230" fill="url(#water)"/>
+<path d="M0 0H147V30h-8v45h8v46h-8v47h8v62H0z M333 0H480V230H333v-62h8v-47h-8V75h8V30h-8z" fill="#eac65c"/>
+<path d="M0 0H125v230H0z M355 0H480v230H355z" fill="#367b37"/>
+<path d="M0 39h125M355 39h125" stroke="#69b751" stroke-width="2" stroke-dasharray="8 9"/>
+<g fill="#163d2d"><path d="M4 1h11v12H4zM25 3h15v9H25zM91 2h13v14H91zM368 2h14v11h-14zM443 0h14v13h-14z"/></g>
+<g fill="#fff3c5" font-size="12" font-weight="bold" font-family="monospace" text-anchor="middle"><text x="67" y="29">LEFT BANK</text><text x="412" y="29">RIGHT BANK</text></g>
+<g id="boat" transform="translate(147 163)"><path d="M0 0h70l-12 18H12z" fill="#ad693b" stroke="#1b2631" stroke-width="3"/><path d="M7 5h56M18 10h34" stroke="#f3bc74" stroke-width="2"/><path d="M35 2l15-22" stroke="#f3bc74" stroke-width="4"/></g>
+<g id="actors"><g id="actor-M"><use href="#farmer" width="46" height="46"/></g><g id="actor-F"><use href="#fox" width="46" height="46"/></g><g id="actor-C"><use href="#chicken" width="46" height="46"/></g><g id="actor-G"><use href="#grain" width="46" height="46"/></g></g>
+</svg></div>
+<p id="message" class="message" role="status" aria-live="polite"></p>
+<section class="panel"><h2>Choose a passenger</h2><div class="choices" id="choices"><button data-cargo="F">Fox <kbd>F</kbd></button><button data-cargo="C">Chicken <kbd>C</kbd></button><button data-cargo="G">Grain <kbd>G</kbd></button><button data-cargo="alone">Alone <kbd>A</kbd></button></div>
+<div class="actions"><button id="cross" class="primary">Row across <kbd>↵</kbd></button><button id="undo">Undo</button><button id="hint">Hint</button><button id="restart">Restart</button></div><p id="hintText" class="hint" aria-live="polite"></p></section>
+<section class="panel"><h2>Original-style commands</h2><form id="commandForm"><label for="command">Object and destination</label><div class="command-row"><input id="command" autocomplete="off" autocapitalize="characters" placeholder="e.g. M B" maxlength="12"><button type="submit">Move</button></div></form><p class="small">M = farmer, F = fox, C = chicken, G = grain, B = boat. Destinations: LB = left bank, B = aboard, RB = right bank. Board the farmer before moving the boat.</p></section>
+<details><summary>How to play</summary><p>Take the fox, chicken and grain to the right bank. The boat carries the farmer and at most one passenger. Never leave the fox with the chicken, or the chicken with the grain, without the farmer. Choose a passenger and row, or use the command interface to board, row and unload separately. A wrong crossing ends the attempt; Undo lets you try again. There is no timer.</p></details>
+<footer>Inspired by River Game (RIVGAME), Acorn Electron Introductory Cassette, preserved by Ian Bond. Original programmer unidentified. Independent code and artwork. © 2026 Bond &amp; Pollard Ltd.</footer>
+</main><script src="js/river-engine.js"></script><script src="js/river.js"></script></body></html>

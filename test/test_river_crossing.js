@@ -1,0 +1,26 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../games/river-crossing/js/river-engine.js');
+const start = () => E.initial();
+const cmd = (s, ...commands) => commands.reduce(E.command,s);
+const cross = (s,...cargo) => cargo.reduce((a,c)=>E.cross(a,c),s);
+
+test('initial state is safe and all on left',()=>{const s=start();assert.equal(s.mask,0);assert.equal(s.crossings,0);assert.equal(E.danger(s.mask),'');assert.deepEqual(s.aboard,[]);});
+test('solver returns shortest seven-crossing route',()=>{const route=E.solve();assert.equal(route.length,7);assert.equal(cross(start(),...route).status,'won');});
+test('every shorter sequence fails to win',()=>{let masks=new Set([0]);for(let n=1;n<=6;n++){masks=new Set([...masks].flatMap(m=>E.moves(m)).map(m=>m.mask).filter(m=>!E.danger(m)));assert.ok(!masks.has(15));}});
+test('all sixteen states classified and all safe states solvable',()=>{let safe=0;for(let mask=0;mask<16;mask++){const route=E.solve(mask);if(E.danger(mask))assert.equal(route,null);else{safe++;assert.ok(Array.isArray(route));let s={...start(),mask};for(const c of route){s=E.cross(s,c);assert.notEqual(s.status,'lost');}assert.equal(s.mask,15);}}assert.equal(safe,10);});
+test('fox left with chicken causes loss',()=>{const s=E.cross(start(),'G');assert.equal(s.status,'lost');assert.match(s.message,/fox has eaten/);});
+test('chicken left with grain causes loss',()=>{const s=E.cross(start(),'F');assert.equal(s.status,'lost');assert.match(s.message,/chicken has eaten/);});
+test('crossing with chicken is safe',()=>{const s=E.cross(start(),'C');assert.equal(s.mask,5);assert.equal(s.status,'playing');assert.equal(s.crossings,1);});
+test('farmer can return alone',()=>{const s=cross(start(),'C',null);assert.equal(s.mask,4);assert.equal(s.crossings,2);});
+test('cannot take cargo from opposite bank',()=>{const s=E.cross(start(),'C');const next=E.cross(s,'F');assert.equal(next.mask,s.mask);assert.equal(next.crossings,1);assert.match(next.message,/opposite bank/);});
+test('invalid cargo cannot cross',()=>{assert.equal(E.cross(start(),'Z').crossings,0);});
+test('boat cannot move without farmer aboard',()=>{const s=cmd(start(),'C B','B RB');assert.equal(s.crossings,0);assert.match(s.message,/farmer must be aboard/);});
+test('manual boarding, crossing and unloading',()=>{const s=cmd(start(),'c b','M B','B RB','C RB','M RB');assert.equal(s.mask,5);assert.equal(s.crossings,1);assert.deepEqual(s.aboard,[]);});
+test('overloading is rejected without changing passengers',()=>{const s=cmd(start(),'M B','F B','C B');assert.deepEqual(s.aboard,['M','F']);assert.match(s.message,/one passenger/);});
+test('manual movement cannot teleport across river',()=>{const s=cmd(start(),'G RB');assert.equal(s.mask,0);assert.match(s.message,/cannot cross/);});
+test('manual boarding rejects inaccessible items',()=>{const s=cmd(E.cross(start(),'C'),'F B');assert.deepEqual(s.aboard,[]);assert.match(s.message,/opposite bank/);});
+test('redundant and invalid commands leave puzzle unchanged',()=>{for(const c of ['','Z B','M XX','M LB','B LB']){const s=cmd(start(),c);assert.equal(s.mask,0);assert.equal(s.crossings,0);assert.deepEqual(s.aboard,[]);}});
+test('terminal states reject further play',()=>{const s=E.cross(start(),'F');assert.equal(E.cross(s,null).crossings,1);assert.equal(cmd(s,'M B').status,'lost');const win=cross(start(),...E.solve());assert.equal(E.cross(win,null).crossings,7);});
+test('engine is immutable',()=>{const s=start();Object.freeze(s.aboard);Object.freeze(s);assert.equal(cmd(s,'M B').aboard.length,1);assert.equal(s.aboard.length,0);assert.equal(E.cross(s,'C').mask,5);assert.equal(s.mask,0);});

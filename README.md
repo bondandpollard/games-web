@@ -8,7 +8,7 @@ Retro Arcade is a collection of browser games by Ian Bond and Bond & Pollard Ltd
 
 The arcade is intended to be published at <https://bondandpollard.github.io/games-web/>. Publication is pending.
 
-The first four games are available through their own GitHub Pages sites. Marslander, Positron Invaders, Photon Patrol, Turbo Circuit, Mutant Swarm and Retro Golf are included directly in this repository.
+The first four games are available through their own GitHub Pages sites. Marslander, Positron Invaders, Photon Patrol, Turbo Circuit, Mutant Swarm, Retro Golf and River Crossing are included directly in this repository.
 
 | Game | Description | Play |
 | --- | --- | --- |
@@ -22,10 +22,11 @@ The first four games are available through their own GitHub Pages sites. Marslan
 | [Turbo Circuit](games/turbo-circuit/README.md) | Original retro racer inspired by Peter Johnson’s Overdrive (1984). | [Play locally](games/turbo-circuit/index.html) |
 | [Mutant Swarm](games/mutant-swarm/README.md) | Independent tribute to John S. Sinclair’s Mutant Invaders (1982). | [Play locally](games/mutant-swarm/index.html) |
 | [Retro Golf](games/retro-golf/README.md) | Eighteen-hole local multiplayer golf, inspired by a magazine type-in. | [Play locally](games/retro-golf/index.html) |
+| [River Crossing](games/river-crossing/README.md) | Classic fox, chicken and grain puzzle with optional shortest-path hints. | [Play locally](games/river-crossing/index.html) |
 
 ## Run locally
 
-Open `index.html` in a modern browser. Keep `css/arcade.css` alongside it in the `css` directory. No build step, installation or server is required for the menu. An internet connection is needed to launch the separately hosted games. All six locally developed games run without a connection.
+Open `index.html` in a modern browser. Keep `css/arcade.css` alongside it in the `css` directory. No build step, installation or server is required for the menu. An internet connection is needed to launch the separately hosted games. All seven locally developed games run without a connection.
 
 ## Repository structure
 
@@ -43,7 +44,8 @@ games-web/
 │   ├── photon-patrol/    # Independent tribute inspired by Positron
 │   ├── turbo-circuit/    # Independent retro racing game
 │   ├── mutant-swarm/     # Independent arcade tribute
-│   └── retro-golf/       # Turn-based multiplayer golf
+│   ├── retro-golf/       # Turn-based multiplayer golf
+│   └── river-crossing/   # River-crossing logic puzzle
 └── test/               # Game regression tests
 ```
 
