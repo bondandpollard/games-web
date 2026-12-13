@@ -8,7 +8,7 @@ Retro Arcade is a collection of browser games by Ian Bond and Bond & Pollard Ltd
 
 The arcade is intended to be published at <https://bondandpollard.github.io/games-web/>. Publication is pending.
 
-The four games below are already available through their own GitHub Pages sites.
+The first four games are available through their own GitHub Pages sites. Marslander is included directly in this repository.
 
 | Game | Description | Play |
 | --- | --- | --- |
@@ -16,10 +16,11 @@ The four games below are already available through their own GitHub Pages sites.
 | [Asteroid Storm](https://github.com/bondandpollard/asteroid-storm) | Enhanced modern arcade game. | [Play Asteroid Storm](https://bondandpollard.github.io/asteroid-storm/web/) |
 | [Star Wars](https://github.com/bondandpollard/star-wars) | Faithful restoration of the original 1986 game. | [Play Star Wars](https://bondandpollard.github.io/star-wars/web/) |
 | [Starfighter: Operation Eclipse](https://github.com/bondandpollard/star-fighter) | New 3D arcade space adventure. | [Play Starfighter](https://bondandpollard.github.io/star-fighter/web/) |
+| [Marslander](games/marslander/README.md) | Original Mars landing arcade game inspired by the Acorn introductory cassette. | [Play locally](games/marslander/index.html) |
 
 ## Run locally
 
-Open `index.html` in a modern browser. Keep `css/arcade.css` alongside it in the `css` directory. No build step, installation or server is required for the menu. An internet connection is needed to launch the separately hosted games.
+Open `index.html` in a modern browser. Keep `css/arcade.css` alongside it in the `css` directory. No build step, installation or server is required for the menu. An internet connection is needed to launch the separately hosted games. Marslander runs locally without a connection.
 
 ## Repository structure
 
@@ -30,10 +31,17 @@ games-web/
 ├── index.html
 ├── css/
 │   └── arcade.css
-└── images/              # Reserved for game screenshots
+├── images/              # Reserved for game screenshots
+├── games/
+│   └── marslander/      # Self-contained game, CSS and JavaScript
+└── test/               # Game regression tests
 ```
 
-The menu links to the existing game sites rather than duplicating their code. Each game remains independently maintained and tested in its own repository. New games can be added by copying a game card in `index.html`.
+The menu links to existing standalone game sites rather than duplicating their code. New games developed here live in self-contained directories under `games/`, with their own HTML, CSS and JavaScript. Add a game card in `index.html` to expose a new game.
+
+Retro Arcade is a standalone recreational project; integration with the Bond & Pollard professional website is not planned.
+
+Run local engine tests from the root using `node --test test/*.js`.
 
 Game screenshots will be added separately. Until then the menu uses CSS title panels. To add a screenshot, replace the contents of the relevant `.game-art` element with an `img` pointing to the local file in `images/`, and remove `aria-hidden="true"` from that element. Give the image appropriate alternative text.
 
@@ -45,6 +53,6 @@ After pushing this repository to GitHub, open **Settings → Pages**, select **D
 
 Copyright (c) 2026 Bond & Pollard Ltd.
 
-The original arcade menu code and documentation are released under the MIT Licence. See [LICENSE](LICENSE) for details. Linked games retain their own licences and copyright notices. Third-party names and trademarks remain the property of their respective owners. The Star Wars restoration is an independent, unofficial retro programming project, not an official Star Wars product.
+The original arcade menu and locally developed game code and documentation are released under the MIT Licence. See [LICENSE](LICENSE) for details. Linked games retain their own licences and copyright notices. Third-party names and trademarks remain the property of their respective owners. The Star Wars restoration is an independent, unofficial retro programming project, not an official Star Wars product.
 
 Future games will use original code and assets or material for which the necessary permissions have been established.
