@@ -1,0 +1,23 @@
+const test=require('node:test');const assert=require('node:assert/strict');const E=require('../games/retro-golf/js/golf-engine.js');
+const round=(n=1,h=1)=>E.newRound(n,E.seeded(1985),h);
+const flat=s=>{s.course.tiles.fill(E.T.fairway);return s;};
+function setTile(s,x,y,t){s.course.tiles[Math.floor((E.TOP-1-y)/4)*E.WIDTH+Math.floor(x/4)]=t;}
+function atCup(s){const p=s.players[s.turn];p.x=s.course.cup.x-20;p.y=s.course.cup.y;return E.shoot(s,5,10);}
+test('all eight directions, independent of earlier shots',()=>{const p={x:300,y:600};const expected=[[240,660],[300,690],[360,660],[210,600],[390,600],[240,540],[300,510],[360,540]];assert.deepEqual(expected.map((_,i)=>Object.values(E.destination(p,i+1,90))),expected);assert.deepEqual(E.destination({x:500,y:400},1,90),{x:440,y:460});});
+test('diagonal component truncates like integer DIV',()=>assert.deepEqual(E.destination({x:10,y:20},3,5),{x:13,y:23}));
+test('distance doubles and counts one stroke',()=>{const s=flat(round());const r=E.shoot(s,5,50);assert.equal(r.actual,100);assert.equal(s.players[0].x,132);assert.equal(s.players[0].total,1);});
+test('rejects invalid directions and distances without mutation',()=>{const s=round();for(const [d,n] of [[0,1],[9,2],[1,0],[1,1001],[1,1.5],[1,NaN]])assert.throws(()=>E.shoot(s,d,n),RangeError);assert.equal(s.players[0].total,0);});
+test('repeatable course generation and different seed variation',()=>{const a=E.generateCourse(E.seeded(1)),b=E.generateCourse(E.seeded(1)),c=E.generateCourse(E.seeded(2));assert.deepEqual(a,b);assert.notDeepEqual(a.tiles,c.tiles);});
+test('course always contains valid cup and five clear tees',()=>{for(let seed=0;seed<25;seed++){const c=E.generateCourse(E.seeded(seed));assert.equal(E.terrain(c,c.cup.x,c.cup.y),'cup');for(let i=0;i<5;i++)assert.equal(E.terrain(c,32,800-i*32),'fairway');assert.equal(c.tiles.length,320*136);}});
+test('lake probability and terrain exist in sampled courses',()=>{const rng=E.seeded(123),courses=Array.from({length:20},()=>E.generateCourse(rng));assert.ok(courses.some(c=>c.lake));assert.ok(courses.some(c=>!c.lake));assert.ok(courses.some(c=>c.tiles.includes(E.T.lake)));});
+test('explicit bounds reject UI area and offscreen points',()=>{const s=round();for(const [x,y] of [[-1,800],[1280,800],[100,447],[100,992],[NaN,700]])assert.equal(E.terrain(s.course,x,y),'out');});
+test('out of bounds returns ball and counts stroke',()=>{const s=round();const r=E.shoot(s,4,100);assert.equal(r.land,'out');assert.equal(s.players[0].x,32);assert.equal(s.players[0].strokes,1);});
+for(const kind of ['lake','tree'])test(`${kind} returns ball to previous lie`,()=>{const s=flat(round());setTile(s,132,800,E.T[kind]);assert.equal(E.shoot(s,5,50).land,kind);assert.equal(s.players[0].x,32);});
+for(const kind of ['rough','bunker'])test(`${kind} reduces subsequent shot`,()=>{const s=flat(round());setTile(s,132,800,E.T[kind]);E.shoot(s,5,50);assert.equal(s.players[0].hazard,true);const r=E.shoot(s,5,50,()=>.49);assert.equal(r.actual,50);assert.equal(s.players[0].x,182);assert.equal(s.players[0].hazard,false);});
+test('lost hazard stroke retains previous lie penalty',()=>{const s=flat(round());s.players[0].hazard=true;const r=E.shoot(s,4,100,()=>.99);assert.equal(r.land,'out');assert.equal(s.players[0].hazard,true);});
+test('overflies intermediate hazards',()=>{const s=flat(round());setTile(s,80,800,E.T.lake);assert.equal(E.shoot(s,5,50).land,'fairway');});
+test('five players rotate, and separate positions persist',()=>{const s=flat(round(5));for(let i=0;i<5;i++){assert.equal(s.turn,i);E.shoot(s,5,30+i);}assert.equal(s.turn,0);assert.deepEqual(s.players.map(p=>p.x),[92,94,96,98,100]);});
+test('holed player skipped on subsequent turn',()=>{const s=round(2);atCup(s);assert.equal(s.turn,1);assert.equal(s.players[0].holed,true);E.shoot(s,4,100);assert.equal(s.turn,1);assert.equal(s.players[0].total,1);});
+test('all players must hole before advancing; scores persist',()=>{const s=round(2,2);assert.throws(()=>E.nextHole(s));atCup(s);assert.equal(s.mode,'play');atCup(s);assert.equal(s.mode,'hole-complete');assert.throws(()=>E.shoot(s,5,1));E.nextHole(s);assert.equal(s.hole,2);assert.ok(s.players.every(p=>p.total===1&&!p.holed&&p.strokes===0&&!p.hazard));});
+test('full 18 hole round and final scores',()=>{const s=round(2,18);for(let i=1;i<=18;i++){assert.equal(s.hole,i);atCup(s);atCup(s);if(i<18)E.nextHole(s);}assert.equal(s.mode,'complete');assert.deepEqual(s.players.map(p=>p.total),[18,18]);assert.ok(s.players.every(p=>p.card.length===18&&p.card.every(n=>n===1)));assert.throws(()=>E.nextHole(s));});
+test('validates player and hole counts',()=>{for(const n of [0,6,1.2])assert.throws(()=>round(n));assert.throws(()=>round(1,19));});
