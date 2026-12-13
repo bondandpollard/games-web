@@ -8,7 +8,7 @@ Retro Arcade is a collection of browser games by Ian Bond and Bond & Pollard Ltd
 
 The arcade is intended to be published at <https://bondandpollard.github.io/games-web/>. Publication is pending.
 
-The first four games are available through their own GitHub Pages sites. Marslander and Positron Invaders are included directly in this repository.
+The first four games are available through their own GitHub Pages sites. Marslander, Positron Invaders and Photon Patrol are included directly in this repository.
 
 | Game | Description | Play |
 | --- | --- | --- |
@@ -18,10 +18,11 @@ The first four games are available through their own GitHub Pages sites. Marslan
 | [Starfighter: Operation Eclipse](https://github.com/bondandpollard/star-fighter) | New 3D arcade space adventure. | [Play Starfighter](https://bondandpollard.github.io/star-fighter/web/) |
 | [Marslander](games/marslander/README.md) | Original Mars landing arcade game inspired by the Acorn introductory cassette. | [Play locally](games/marslander/index.html) |
 | [Positron Invaders](games/positron-invaders/README.md) | Independently written four-colour retro arcade tribute. | [Play locally](games/positron-invaders/index.html) |
+| [Photon Patrol](games/photon-patrol/README.md) | Original eight-stage shooter inspired by Gary J. Partis’s Positron (1983). | [Play locally](games/photon-patrol/index.html) |
 
 ## Run locally
 
-Open `index.html` in a modern browser. Keep `css/arcade.css` alongside it in the `css` directory. No build step, installation or server is required for the menu. An internet connection is needed to launch the separately hosted games. Both locally developed games run without a connection.
+Open `index.html` in a modern browser. Keep `css/arcade.css` alongside it in the `css` directory. No build step, installation or server is required for the menu. An internet connection is needed to launch the separately hosted games. All three locally developed games run without a connection.
 
 ## Repository structure
 
@@ -35,7 +36,8 @@ games-web/
 ├── images/              # Reserved for game screenshots
 ├── games/
 │   ├── marslander/      # Self-contained game, CSS and JavaScript
-│   └── positron-invaders/ # Self-contained game, CSS and JavaScript
+│   ├── positron-invaders/ # Self-contained game, CSS and JavaScript
+│   └── photon-patrol/    # Independent tribute inspired by Positron
 └── test/               # Game regression tests
 ```
 
