@@ -154,3 +154,5 @@ h3 { font-size: 1.35rem; line-height: 1.3; margin-bottom: 9px; }
 @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
 
 .turbo-circuit { --accent: #ffdc55; }
+
+.mutant-swarm { --accent: #65f58a; }
