@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#161a29">
+    <title>Positron Invaders — Retro Arcade</title>
+    <link rel="stylesheet" href="css/invaders.css">
+    <script defer src="js/invaders-engine.js"></script>
+    <script defer src="js/invaders.js"></script>
+</head>
+<body>
+<main>
+    <nav><a href="../../index.html">← Retro Arcade</a><span>8-bit arcade tribute</span></nav>
+    <header><h1>Positron Invaders</h1><p>Save the world in a game of fast reflexes.</p></header>
+    <div class="cabinet">
+        <div class="screen-wrap">
+            <canvas id="screen" width="320" height="256" aria-label="Yellow retro playfield with red and blue invaders, green player ship and score"></canvas>
+            <div id="intro" class="intro">
+                <h2>POSITRON INVADERS</h2>
+                <p>Can you clear all 32 invaders before they reach the danger line?</p>
+                <p class="keys">Z / ← &nbsp; LEFT<br>X / → &nbsp; RIGHT<br>SHIFT / SPACE &nbsp; FIRE</p>
+                <button id="start">Start game</button>
+                <small>Press Space to begin</small>
+            </div>
+        </div>
+        <div class="status" role="status" id="status">Ready to play</div>
+        <div class="controls" aria-label="Game controls">
+            <button data-control="left" aria-label="Move left">◀ <span>Z</span></button>
+            <button data-control="fire" class="fire" aria-label="Fire">FIRE <span>SHIFT</span></button>
+            <button data-control="right" aria-label="Move right">▶ <span>X</span></button>
+        </div>
+        <div class="tools"><button id="pause" disabled>Pause</button><button id="restart">Restart</button><button id="sound" aria-pressed="true">Sound: on</button></div>
+    </div>
+    <p class="help">Clear the formation before it crosses the danger line. Hold Shift to fire. On a touch screen, hold the arrow and FIRE buttons together. P pauses the game.</p>
+    <footer>Independent browser tribute inspired by the classic Acorn game. New code and pixel artwork. <a href="README.md">About this game</a></footer>
+</main>
+</body>
+</html>
