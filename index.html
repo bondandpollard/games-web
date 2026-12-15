@@ -3,25 +3,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Play free retro arcade games in your browser, from faithful 1980s restorations to new space adventures. No installation or registration required.">
+    <meta name="description" content="Play free retro games and educational applications, including Acorn Electron tributes, 1980s restorations and new arcade adventures. No installation or registration required.">
     <meta name="theme-color" content="#101322">
     <title>Retro Arcade | Free browser games</title>
     <link rel="stylesheet" href="css/arcade.css">
+    <style>
+        /* Space the independent arcade collections without changing the shared stylesheet. */
+        .arcade-collection + .arcade-collection { margin-top: 40px; }
+        .arcade-collection .section-heading { flex-wrap: wrap; }
+        .collection-intro { color: var(--muted); margin: -4px 0 18px; }
+    </style>
 </head>
 <body>
     <header class="masthead">
         <div class="container">
             <p class="eyebrow"><span class="status-light" aria-hidden="true"></span> Arcade open</p>
             <h1>Retro <span>Arcade</span></h1>
-            <p class="strapline">Classic arcade gameplay. Free to play. Straight from your browser.</p>
+            <p class="strapline">Classic games and educational software. Free to play. Straight from your browser.</p>
         </div>
     </header>
 
     <main class="container">
-        <section aria-labelledby="games-heading">
+        <p class="game-count">12 applications</p>
+        <section class="arcade-collection" aria-labelledby="ian-bond-originals-heading">
             <div class="section-heading">
-                <h2 id="games-heading">Choose your game or instrument</h2>
-                <span class="game-count">12 applications</span>
+                <h2 id="ian-bond-originals-heading">Ian Bond Originals</h2>
             </div>
             <div class="game-grid">
                 <article class="game-card asteroid">
@@ -38,24 +44,9 @@
                         <a class="play" href="https://bondandpollard.github.io/asteroid/web/" aria-label="Play Asteroid">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
-
-                <article class="game-card storm">
-                    <div class="game-art" aria-hidden="true">
-                        <span class="art-number">02</span>
-                        <span class="art-title">ASTEROID<br>STORM</span>
-                        <span class="art-detail">2026 / ENHANCED</span>
-                    </div>
-                    <div class="game-info">
-                        <p class="game-type">2026 enhanced edition</p>
-                        <h3>Asteroid Storm</h3>
-                        <p>Take on a modern reimagining of the classic asteroid challenge, with enhanced graphics and arcade action.</p>
-                        <a class="play" href="https://bondandpollard.github.io/asteroid-storm/web/" aria-label="Play Asteroid Storm">Play game <span aria-hidden="true">&#9654;</span></a>
-                    </div>
-                </article>
-
                 <article class="game-card star-wars">
                     <div class="game-art" aria-hidden="true">
-                        <span class="art-number">03</span>
+                        <span class="art-number">02</span>
                         <span class="art-title">STAR<br>WARS</span>
                         <span class="art-detail">1986 / ORIGINAL</span>
                     </div>
@@ -66,45 +57,73 @@
                         <a class="play" href="https://bondandpollard.github.io/star-wars/web/" aria-label="Play Star Wars">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
+            </div>
+        </section>
 
-                <article class="game-card star-fighter">
-                    <div class="game-art" aria-hidden="true">
-                        <span class="art-number">04</span>
-                        <span class="art-title">STARFIGHTER</span>
-                        <span class="art-detail">OPERATION ECLIPSE</span>
-                    </div>
-                    <div class="game-info">
-                        <p class="game-type">2026 new game</p>
-                        <h3>Starfighter: Operation Eclipse</h3>
-                        <p>Climb into a 3D cockpit for a complete arcade space adventure, from launch to the journey home.</p>
-                        <a class="play" href="https://bondandpollard.github.io/star-fighter/web/" aria-label="Play Starfighter: Operation Eclipse">Play game <span aria-hidden="true">&#9654;</span></a>
-                    </div>
-                </article>
-
+        <section class="arcade-collection" aria-labelledby="acorn-electron-tribute-heading">
+            <div class="section-heading">
+                <h2 id="acorn-electron-tribute-heading">Acorn Electron Tribute</h2>
+            </div>
+            <p class="collection-intro">Celebrating the Acorn Electron and its original Introductory Cassette, independently reimplemented for modern browsers.</p>
+            <div class="game-grid">
                 <article class="game-card marslander">
                     <div class="game-art" aria-hidden="true">
-                        <span class="art-number">05</span>
+                        <span class="art-number">03</span>
                         <span class="art-title">MARS<br>LANDER</span>
-                        <span class="art-detail">2026 / NEW GAME</span>
+                        <span class="art-detail">2026 / RETRO TRIBUTE</span>
                     </div>
                     <div class="game-info">
-                        <p class="game-type">2026 new game</p>
+                        <p class="game-type">Introductory Cassette tribute</p>
                         <h3>Marslander</h3>
                         <p>Guide your spacecraft onto the Martian surface. Manage your fuel, momentum and landing speed as you explore three landing pads.</p>
                         <a class="play" href="games/marslander/index.html" aria-label="Play Marslander">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
-                <article class="game-card positron-invaders">
+                <article class="game-card retro-piano">
+                    <div class="game-art" aria-hidden="true">
+                        <span class="art-number">04</span>
+                        <span class="art-title">RETRO<br>PIANO</span>
+                        <span class="art-detail">2026 / MUSIC</span>
+                    </div>
+                    <div class="game-info">
+                        <p class="game-type">Introductory Cassette tribute</p>
+                        <h3>Retro Piano</h3>
+                        <p>Play your own melodies and chords, with live notation, an original-style Electron sound and modern synthesiser.</p>
+                        <a class="play" href="games/retro-piano/index.html" aria-label="Play Retro Piano">Play piano <span aria-hidden="true">&#9654;</span></a>
+                    </div>
+                </article>
+                <article class="game-card river-crossing">
+                    <div class="game-art" aria-hidden="true">
+                        <span class="art-number">05</span>
+                        <span class="art-title">RIVER<br>CROSSING</span>
+                        <span class="art-detail">2026 / LOGIC PUZZLE</span>
+                    </div>
+                    <div class="game-info">
+                        <p class="game-type">Introductory Cassette tribute</p>
+                        <h3>River Crossing</h3>
+                        <p>Ferry a fox, chicken and sack of grain safely across the river. A classic logic puzzle with optional hints.</p>
+                        <a class="play" href="games/river-crossing/index.html" aria-label="Play River Crossing">Play game <span aria-hidden="true">&#9654;</span></a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="arcade-collection" aria-labelledby="classic-arcade-heading">
+            <div class="section-heading">
+                <h2 id="classic-arcade-heading">Classic Arcade</h2>
+            </div>
+            <div class="game-grid">
+                <article class="game-card mutant-swarm">
                     <div class="game-art" aria-hidden="true">
                         <span class="art-number">06</span>
-                        <span class="art-title">POSITRON<br>INVADERS</span>
+                        <span class="art-title">MUTANT<br>SWARM</span>
                         <span class="art-detail">2026 / RETRO TRIBUTE</span>
                     </div>
                     <div class="game-info">
                         <p class="game-type">2026 retro tribute</p>
-                        <h3>Positron Invaders</h3>
-                        <p>Clear the marching red and blue invaders in this colourful tribute to the Acorn-era arcade classic.</p>
-                        <a class="play" href="games/positron-invaders/index.html" aria-label="Play Positron Invaders">Play game <span aria-hidden="true">&#9654;</span></a>
+                        <h3>Mutant Swarm</h3>
+                        <p>Outwit unpredictable aliens, dodge mutants and escape into hyperspace in a tribute to John S. Sinclair's Mutant Invaders.</p>
+                        <a class="play" href="games/mutant-swarm/index.html" aria-label="Play Mutant Swarm">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
                 <article class="game-card photon-patrol">
@@ -120,35 +139,30 @@
                         <a class="play" href="games/photon-patrol/index.html" aria-label="Play Photon Patrol">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
-                <article class="game-card turbo-circuit">
+                <article class="game-card positron-invaders">
                     <div class="game-art" aria-hidden="true">
                         <span class="art-number">08</span>
-                        <span class="art-title">TURBO<br>CIRCUIT</span>
-                        <span class="art-detail">2026 / RETRO RACING</span>
-                    </div>
-                    <div class="game-info">
-                        <p class="game-type">2026 retro tribute</p>
-                        <h3>Turbo Circuit</h3>
-                        <p>Race through five colourful landscapes, overtake traffic and beat the clock in a classic 8-bit style driving game.</p>
-                        <a class="play" href="games/turbo-circuit/index.html" aria-label="Play Turbo Circuit">Play game <span aria-hidden="true">&#9654;</span></a>
-                    </div>
-                </article>
-                <article class="game-card mutant-swarm">
-                    <div class="game-art" aria-hidden="true">
-                        <span class="art-number">09</span>
-                        <span class="art-title">MUTANT<br>SWARM</span>
+                        <span class="art-title">POSITRON<br>INVADERS</span>
                         <span class="art-detail">2026 / RETRO TRIBUTE</span>
                     </div>
                     <div class="game-info">
                         <p class="game-type">2026 retro tribute</p>
-                        <h3>Mutant Swarm</h3>
-                        <p>Outwit unpredictable aliens, dodge mutants and escape into hyperspace in a tribute to John S. Sinclair's Mutant Invaders.</p>
-                        <a class="play" href="games/mutant-swarm/index.html" aria-label="Play Mutant Swarm">Play game <span aria-hidden="true">&#9654;</span></a>
+                        <h3>Positron Invaders</h3>
+                        <p>Clear the marching red and blue invaders in this colourful tribute to the Acorn-era arcade classic.</p>
+                        <a class="play" href="games/positron-invaders/index.html" aria-label="Play Positron Invaders">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
+            </div>
+        </section>
+
+        <section class="arcade-collection" aria-labelledby="sports-and-racing-heading">
+            <div class="section-heading">
+                <h2 id="sports-and-racing-heading">Sports and Racing</h2>
+            </div>
+            <div class="game-grid">
                 <article class="game-card retro-golf">
                     <div class="game-art" aria-hidden="true">
-                        <span class="art-number">10</span>
+                        <span class="art-number">09</span>
                         <span class="art-title">RETRO<br>GOLF</span>
                         <span class="art-detail">2026 / 8-BIT SPORTS</span>
                     </div>
@@ -159,35 +173,57 @@
                         <a class="play" href="games/retro-golf/index.html" aria-label="Play Retro Golf">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
-                <article class="game-card river-crossing">
+                <article class="game-card turbo-circuit">
                     <div class="game-art" aria-hidden="true">
-                        <span class="art-number">11</span>
-                        <span class="art-title">RIVER<br>CROSSING</span>
-                        <span class="art-detail">2026 / LOGIC PUZZLE</span>
+                        <span class="art-number">10</span>
+                        <span class="art-title">TURBO<br>CIRCUIT</span>
+                        <span class="art-detail">2026 / RETRO RACING</span>
                     </div>
                     <div class="game-info">
                         <p class="game-type">2026 retro tribute</p>
-                        <h3>River Crossing</h3>
-                        <p>Ferry a fox, chicken and sack of grain safely across the river. A classic logic puzzle with optional hints.</p>
-                        <a class="play" href="games/river-crossing/index.html" aria-label="Play River Crossing">Play game <span aria-hidden="true">&#9654;</span></a>
-                    </div>
-                </article>
-                <article class="game-card retro-piano">
-                    <div class="game-art" aria-hidden="true">
-                        <span class="art-number">12</span>
-                        <span class="art-title">RETRO<br>PIANO</span>
-                        <span class="art-detail">2026 / MUSIC</span>
-                    </div>
-                    <div class="game-info">
-                        <p class="game-type">2026 retro tribute</p>
-                        <h3>Retro Piano</h3>
-                        <p>Play your own melodies and chords, with live notation, an original-style Electron sound and modern synthesiser.</p>
-                        <a class="play" href="games/retro-piano/index.html" aria-label="Play Retro Piano">Play piano <span aria-hidden="true">&#9654;</span></a>
+                        <h3>Turbo Circuit</h3>
+                        <p>Race through five colourful landscapes, overtake traffic and beat the clock in a classic 8-bit style driving game.</p>
+                        <a class="play" href="games/turbo-circuit/index.html" aria-label="Play Turbo Circuit">Play game <span aria-hidden="true">&#9654;</span></a>
                     </div>
                 </article>
             </div>
         </section>
-        <p class="play-note">Choose a game to open it in your browser. Use your browser's Back button to return to the arcade.</p>
+
+        <section class="arcade-collection" aria-labelledby="new-and-enhanced-heading">
+            <div class="section-heading">
+                <h2 id="new-and-enhanced-heading">New and Enhanced Games</h2>
+            </div>
+            <div class="game-grid">
+                <article class="game-card storm">
+                    <div class="game-art" aria-hidden="true">
+                        <span class="art-number">11</span>
+                        <span class="art-title">ASTEROID<br>STORM</span>
+                        <span class="art-detail">2026 / ENHANCED</span>
+                    </div>
+                    <div class="game-info">
+                        <p class="game-type">2026 enhanced edition</p>
+                        <h3>Asteroid Storm</h3>
+                        <p>Take on a modern reimagining of the classic asteroid challenge, with enhanced graphics and arcade action.</p>
+                        <a class="play" href="https://bondandpollard.github.io/asteroid-storm/web/" aria-label="Play Asteroid Storm">Play game <span aria-hidden="true">&#9654;</span></a>
+                    </div>
+                </article>
+                <article class="game-card star-fighter">
+                    <div class="game-art" aria-hidden="true">
+                        <span class="art-number">12</span>
+                        <span class="art-title">STARFIGHTER</span>
+                        <span class="art-detail">OPERATION ECLIPSE</span>
+                    </div>
+                    <div class="game-info">
+                        <p class="game-type">2026 new game</p>
+                        <h3>Starfighter: Operation Eclipse</h3>
+                        <p>Climb into a 3D cockpit for a complete arcade space adventure, from launch to the journey home.</p>
+                        <a class="play" href="https://bondandpollard.github.io/star-fighter/web/" aria-label="Play Starfighter: Operation Eclipse">Play game <span aria-hidden="true">&#9654;</span></a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <p class="play-note">Choose an application to open it in your browser. Use your browser's Back button to return to the arcade.</p>
     </main>
 
     <footer class="site-footer">
