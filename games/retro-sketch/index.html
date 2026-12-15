@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Draw colourful pixel pictures using the original Electron-style drawing and scanline fill tools.">
+<title>Retro Sketch | Retro Arcade</title>
+<link rel="stylesheet" href="css/sketch.css">
+</head>
+<body>
+<main>
+<header><a href="../../index.html">← Retro Arcade</a><p class="eyebrow">ACORN ELECTRON TRIBUTE</p><h1>Retro <span>Sketch</span></h1><p class="intro">Eight colours. One pixel at a time. Make something of your own.</p></header>
+<div class="workbench">
+<section class="machine" aria-label="Sketch drawing screen">
+<div class="screenbar"><span>SKETCH / MODE 2</span><span id="status" aria-live="off">MOVE · X 74 Y 110</span></div>
+<div class="tools" aria-label="Drawing mode"><button id="draw" aria-pressed="true" type="button"><kbd>D</kbd> Draw</button><button id="fill" aria-pressed="false" type="button"><kbd>F</kbd> Fill</button><button id="clear" type="button"><kbd>C</kbd> Clear</button></div>
+<div class="frame"><canvas id="drawing" width="158" height="212" tabindex="0" aria-label="Drawing canvas. Use arrow keys to move the cursor."></canvas><span id="cursor" aria-hidden="true"></span></div>
+<div class="palette" id="palette" aria-label="Colour palette"></div>
+<div class="actions"><button id="undo" disabled>Undo</button><button id="save">Save PNG</button><button id="apply">Plot here</button></div>
+</section>
+<aside><h2>How to draw</h2><p>Choose a colour, then move the crosshair with the arrow keys. On a phone or tablet, drag directly on the picture.</p><dl><dt>0</dt><dd>Erase</dd><dt>1–7</dt><dd>Choose a colour</dd><dt>8</dt><dd>Move without drawing</dd><dt>D</dt><dd>Draw a line</dd><dt>F</dt><dd>Fill sideways</dd><dt>C</dt><dd>Clear the picture</dd></dl><p class="tip"><strong>Try this:</strong> draw a closed outline, choose another colour, move inside with 8, select the colour again and press F. Move up or down to fill the shape one scanline at a time.</p><div class="arrows" aria-label="Touch cursor controls"><button data-dir="0,-1" aria-label="Up">↑</button><button data-dir="-1,0" aria-label="Left">←</button><button data-dir="0,1" aria-label="Down">↓</button><button data-dir="1,0" aria-label="Right">→</button></div><p class="credit">Inspired by <strong>SKETCH</strong>, by T.D., Acorn Electron Introductory Cassette. Recovered source: <code>sketch.bas</code>. Independent browser implementation.</p></aside>
+</div>
+<footer>© 2026 Bond &amp; Pollard Ltd · Original programmer acknowledged above</footer>
+</main>
+<script src="js/sketch-engine.js"></script><script src="js/sketch.js"></script>
+</body></html>
