@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An Acorn Electron tribute plotting the three historical biorhythm sine waves as a mathematical curiosity.">
+<title>Retro Biorhythms | Retro Arcade</title><link rel="stylesheet" href="css/biorhythms.css">
+</head>
+<body><main>
+<header><a href="../../index.html">← Retro Arcade</a><p class="eyebrow">ACORN ELECTRON TRIBUTE</p><h1>Retro <span>Biorhythms</span></h1><p>Three sine waves, two dates and a little 1980s nostalgia.</p></header>
+<div class="workbench">
+<section class="machine" aria-label="Biorhythm plot">
+<div class="screenbar"><span>BIORHYTHMS / MODE 2 INSPIRED</span><span id="elapsed" aria-live="polite"></span></div>
+<svg id="chart" viewBox="0 0 720 430" role="img" aria-label="Biorhythm sine wave plot"></svg>
+<div class="legend"><span class="physical">P · Physical / 23 days</span><span class="emotional">E · Emotional / 28 days</span><span class="intellectual">I · Intellectual / 33 days</span></div>
+<div class="controls"><button id="prev" type="button">← Previous day</button><button id="today" type="button">Today</button><button id="next" type="button">Next day →</button><label>Plot width <select id="span"><option value="20">20 days · Original</option><option value="40">40 days</option><option value="60">60 days</option></select></label></div>
+<p class="note">The vertical marker indicates the chosen plot date. The horizontal axis is the zero level, not a health threshold.</p>
+<div class="values" id="values" aria-live="polite"></div>
+</section>
+<aside><h2>Choose two dates</h2><form id="dates" novalidate><label for="birth">Date of birth</label><input id="birth" type="date" min="1900-01-01" max="9999-12-31" value="1980-01-01" required><label for="plot">Plot date</label><input id="plot" type="date" min="1900-01-01" max="9999-12-31" required><button type="submit">Plot biorhythms</button><p id="error" role="alert" hidden></p></form><p class="note">The initial birth date is illustrative. Dates are processed locally; nothing is saved or sent.</p>
+<h2>The original idea</h2><p>In the 1980s, biorhythm theory claimed three cycles began at birth and repeated throughout life: physical (23 days), emotional (28 days) and intellectual (33 days). The Electron plotted ten days either side of the selected date.</p>
+<p class="warning"><strong>Historical curiosity, not science.</strong> These sine waves have no established ability to predict health, mood, intelligence or performance. Do not use them for medical or other important decisions.</p>
+<h2>The mathematics</h2><p class="formula">sin(2π × days / period)</p><p>Each curve has amplitude 1. All start at zero on the date of birth. The values are mathematical quantities only.</p>
+<p class="credit">Inspired by <strong>BIORHYTHMS</strong>, T.D., Acorn Electron Introductory Cassette (recovered file <code>biorythms.bas</code>). Independent browser implementation.</p></aside>
+</div><footer>© 2026 Bond &amp; Pollard Ltd · Original programmer acknowledged above</footer>
+</main><script src="js/biorhythms-engine.js"></script><script src="js/biorhythms.js"></script></body></html>
