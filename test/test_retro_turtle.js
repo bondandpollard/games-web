@@ -1,0 +1,27 @@
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-turtle/js/turtle-engine.js');
+function run(code){const s=E.initial();E.execute(s,code);return s;}
+test('initial world',()=>{const s=E.initial();assert.equal(s.cells.length,600);assert.ok(s.cells.every(c=>c===' '));assert.deepEqual([s.x,s.y,s.dir,s.pen,s.paint],[1,1,0,true,'*']);});
+test('forward paints departure not destination',()=>{const s=run('FD 3');assert.equal(s.y,4);assert.equal(E.get(s,1,3),'*');assert.equal(E.get(s,1,4),' ');});
+test('all eight directions',()=>{for(let i=0;i<8;i++){const s=run(`JP 15,10\n${i?'RT '+i*45:''}\nFD 1`);assert.deepEqual([s.x,s.y],[15+E.DIRS[i][0],10+E.DIRS[i][1]]);}});
+test('left wraps',()=>assert.equal(run('LT 45').dir,7));
+test('right wraps',()=>assert.equal(run('RT 405').dir,1));
+test('invalid turns',()=>{for(const v of [0,10,-45])assert.throws(()=>run('RT '+v));});
+test('invalid forward',()=>assert.throws(()=>run('FD 0')));
+test('pen up does not paint',()=>assert.equal(E.get(run('PU\nFD 2'),1,1),' '));
+test('paint character',()=>assert.equal(E.get(run('CP "#"\nFD 1'),1,1),'#'));
+test('space paint erases',()=>assert.equal(E.get(run('FD 1\nJP 1,1\nCP " "\nFD 1'),1,1),' '));
+test('reject invalid paint',()=>assert.throws(()=>run('CP "AB"')));
+test('jump no paint',()=>{const s=run('JP 30,20');assert.equal(s.x,30);assert.ok(s.cells.every(c=>c===' '));});
+test('jump outside',()=>assert.throws(()=>run('JP 31,20')));
+test('draw includes endpoint and retains heading',()=>{const s=run('DR 5,3');assert.equal(E.get(s,5,3),'*');assert.equal(s.dir,0);assert.equal(E.get(s,3,2),'*');});
+test('draw zero distance safe',()=>assert.equal(E.get(run('DR 1,1'),1,1),' '));
+test('draw outside atomic',()=>{const s=E.initial();assert.throws(()=>E.command(s,'DR 31,1'));assert.deepEqual(s,E.initial());});
+test('edge stops at last cell',()=>{const s=E.initial();assert.throws(()=>E.execute(s,'FD 30'));assert.equal(s.y,20);});
+test('original procedure aliases',()=>{const s=run('PROCJUMPTO(5,5)\nPROCCHANGEPAINT("X")\nPROCRIGHT(90)\nPROCFD(2)');assert.equal(s.x,7);assert.equal(E.get(s,6,5),'X');});
+test('queries',()=>{const s=run('JP 3,2\nRT 90');assert.deepEqual(E.execute(s,'FNHEADING\nFNXP\nFNYP\nFNUNDER\nFNAHEAD'),['Heading: 90°','X: 3','Y: 2','Under: " "','Ahead: " "']);});
+test('ahead edge',()=>assert.equal(E.ahead(run('JP 1,20')),'\0'));
+test('repeat square',()=>{const s=run('JP 5,5\nREPEAT 4\nFD 3\nRT 90\nENDREPEAT');assert.deepEqual([s.x,s.y,s.dir],[5,5,0]);assert.equal(s.cells.filter(c=>c==='*').length,12);});
+test('nested repeat',()=>assert.equal(run('REPEAT 2\nREPEAT 2\nFD 1\nENDREPEAT\nENDREPEAT').y,5));
+test('missing end and invalid command',()=>{assert.throws(()=>run('REPEAT 2\nFD 1'));assert.throws(()=>run('BOGUS'));});
+test('repeat bounded',()=>assert.throws(()=>run('REPEAT 1001\nENDREPEAT')));
+test('clear resets everything',()=>assert.deepEqual(run('CP "!"\nFD 2\nRT 90\nPU\nCS'),E.initial()));

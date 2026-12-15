@@ -1,5 +1,9 @@
 # Retro Piano
 
+## Original program provenance
+
+**Piano** — `piano.bas`, credited to G.V. Acorn Electron Introductory Cassette; recovered listing preserved by Ian Bond.
+
 An independent tribute to **Piano**, Acorn Electron Introductory Cassette, credited in the original listing to **G.V.**, preserved by Ian Bond. Original web implementation, graphics and generated sound; no original source or music recordings included.
 
 Open `index.html` in a modern browser. The first key press enables Web Audio. No installation or external dependencies.

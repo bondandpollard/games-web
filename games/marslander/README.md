@@ -1,5 +1,9 @@
 # Marslander
 
+## Original program provenance
+
+**Marslander** — `marslander.bas`, credited to J.M. Acorn Electron Introductory Cassette; recovered listing preserved by Ian Bond.
+
 An independently implemented browser arcade game inspired by classic lunar-landing games and Marslander on the Acorn Electron Introductory Cassette (credited to J.M.). It uses original JavaScript, graphics and generated audio; the original BASIC program and character graphics are not included. This is a new interpretation, not a faithful port.
 
 Open `index.html` directly in a modern browser, or choose Marslander from the Retro Arcade menu. No installation or external assets are required.

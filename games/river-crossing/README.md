@@ -1,5 +1,9 @@
 # River Crossing
 
+## Original program provenance
+
+**River Game (RIVGAME)** — `rivergame.bas`, programmer unidentified. Acorn Electron Introductory Cassette; recovered listing preserved by Ian Bond.
+
 A browser implementation of the traditional fox, chicken and grain puzzle, inspired by **River Game (RIVGAME)** on the Acorn Electron Introductory Cassette, preserved by Ian Bond. The individual programmer is not identified in the recovered listing. All code and artwork here are new; the original graphics data was not available. No original listing or binary is redistributed.
 
 ## Play
