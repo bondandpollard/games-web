@@ -1,0 +1,23 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../games/retro-patterns/js/poster-engine.js');
+test('A4 300 dpi dimensions',()=>assert.deepEqual(P.SIZES.a4p,[2480,3508]));
+test('landscape reverses portrait',()=>{for(const k of ['a4','a3'])assert.deepEqual(P.SIZES[k+'l'],P.SIZES[k+'p'].slice().reverse());});
+test('square is 30 cm at 300 dpi',()=>assert.deepEqual(P.SIZES.square,[3543,3543]));
+test('all paper options retain 4:3 geometry',()=>{for(const size of Object.keys(P.SIZES))assert.equal(P.layout({size}).art.w/P.layout({size}).art.h,4/3);});
+test('art and text stay inside every layout',()=>{for(const size of Object.keys(P.SIZES))for(const margin of ['none','thin','wide'])for(const frame of [true,false])for(const title of ['','W'.repeat(100)]){const L=P.layout({size,margin,frame,title,subtitle:title,footer:title,parameters:title});const {x,y,w,h}=L.art;assert.ok(x-L.frame>=0&&y-L.frame>=0&&x+w+L.frame<=L.width&&y+h+L.frame<=L.height);let bottom=y+h+L.frame;for(const t of L.text){assert.ok(t.x>=0&&t.x+t.w<=L.width&&t.y>=bottom&&t.y+t.h<=L.height);bottom=t.y+t.h;}}});
+test('plain poster has no text',()=>assert.deepEqual(P.layout({}).text,[]));
+test('blank fields omitted',()=>assert.equal(P.layout({title:' ',subtitle:'hello'}).text.length,1));
+test('title normalises to bitmap alphabet',()=>assert.equal(P.clean(' café — ART · ♥ '),'CAFE - ART . ?'));
+test('title length capped',()=>assert.equal(P.clean('A'.repeat(200)).length,100));
+test('text width includes gaps',()=>assert.equal(P.textWidth('ABC'),17));
+test('wide margins reduce art width',()=>assert.ok(P.layout({margin:'wide'}).art.w<P.layout({margin:'none'}).art.w));
+test('black paper uses white ink',()=>assert.deepEqual([P.layout({theme:'black'}).bg,P.layout({theme:'black'}).ink],['#111111','#ffffff']));
+test('frame is optional',()=>{assert.equal(P.layout({}).frame,0);assert.ok(P.layout({frame:true}).frame>0);});
+test('renderer disables smoothing and draws source once',()=>{let draws=[],rects=[];const ctx={drawImage:(...a)=>draws.push(a),fillRect:(...a)=>rects.push(a)};const L=P.layout({title:'A',frame:true});P.render(ctx,'source',L);assert.equal(ctx.imageSmoothingEnabled,false);assert.deepEqual(draws,[['source',L.art.x,L.art.y,L.art.w,L.art.h]]);assert.ok(rects.length>2);});
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3ZkAAAAASUVORK5CYII=','base64');
+function chunks(b){const r=[];for(let i=8;i<b.length;){const len=Buffer.from(b).readUInt32BE(i);r.push({type:Buffer.from(b.subarray(i+4,i+8)).toString(),data:Buffer.from(b.subarray(i+8,i+8+len)),crc:Buffer.from(b).readUInt32BE(i+8+len)});i+=len+12;}return r;}
+test('CRC32 standard check value',()=>assert.equal(P.crc32(Buffer.from('123456789')),0xcbf43926));
+test('PNG contains valid 300 dpi pHYs metadata',()=>{const c=chunks(P.withDpi(png));assert.equal(c[1].type,'pHYs');assert.equal(c[1].data.readUInt32BE(0),11811);assert.equal(c[1].data.readUInt32BE(4),11811);assert.equal(c[1].data[8],1);assert.equal(c[1].crc,P.crc32(Buffer.concat([Buffer.from('pHYs'),c[1].data])));});
+test('existing pHYs replaced, not duplicated',()=>{const c=chunks(P.withDpi(P.withDpi(png,96)));assert.equal(c.filter(x=>x.type==='pHYs').length,1);assert.equal(c[1].data.readUInt32BE(0),11811);});
+test('PNG image data preserved',()=>assert.deepEqual(chunks(P.withDpi(png)).filter(c=>c.type!=='pHYs'),chunks(png)));
+test('invalid PNG rejected',()=>assert.throws(()=>P.withDpi(new Uint8Array(40))));
+test('truncated PNG rejected',()=>assert.throws(()=>P.withDpi(png.subarray(0,-1))));

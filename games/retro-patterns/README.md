@@ -17,3 +17,7 @@ Graphics operation reference: [BBC BASIC manual](https://www.bbcbasic.co.uk/bbcw
 From the repository root: `node --test test/test_retro_patterns.js`.
 
 New JavaScript, HTML and CSS: repository MIT licence. Original program attribution is retained; no claim of ownership of original Acorn software.
+
+## Poster Mode
+
+Open Poster Mode below the generator. Choose A4 or A3 portrait/landscape or a 30 cm square, paper colour, margins and an optional frame. Enter an optional title, subtitle and footer; the built-in original 5 × 7 bitmap alphabet uses uppercase ASCII lettering (accented letters are simplified and unsupported symbols become `?`). Pattern parameters can be included. The poster uses the complete current pattern, even during replay. Clear all fields and uncheck parameters for an uncaptioned print. Save poster PNG exports at 300 dpi (PNG pHYs metadata), with the same 4:3 image aspect and nearest-neighbour sampling. A4/A3 pixel dimensions are rounded to the nearest pixel; the original rectangular display pixels may occupy slightly different integer widths/heights at print resolution, with no smoothing. Print at actual size; printer margins and colour reproduction depend on the printer. No photo or pattern is uploaded. The original generator and standard PNG export are unchanged. Run `node --test test/test_retro_poster.js` for poster-specific tests.
