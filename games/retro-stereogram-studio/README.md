@@ -1,32 +1,51 @@
 # Retro Stereogram Studio
 
-Original browser application by Ian Bond / Bond & Pollard Ltd, 2026. A single-image autostereogram generator inspired by the history of stereoscopic computer art; not a restoration of an Acorn program and not affiliated with any commercial stereogram publisher.
+Create single-image stereograms in the browser and export them as printable posters or image files.
 
-## Use
+## Features
 
-Open `index.html` in a modern browser or select Retro Stereogram Studio in the Retro Art Studio collection. Choose a practice disc, sphere, cube, pyramid, cylinder, hidden text or a flat practice pattern. Adjust size and position independently of repeat spacing, depth strength, grain, palette and pattern. The same seed and settings reproduce the same image. Select New pattern for a fresh seed. The hidden text uses a bold version of the built-in uppercase 5 × 7 alphabet (unsupported glyphs become `?`), with extra spacing between letters. Start with a short word such as HI; longer phrases have finer detail and may be harder to fuse. Easy text settings selects larger lettering, moderate depth, shorter repeat spacing and monochrome random dots without replacing the word, position or poster settings. The depth-map disclosure reveals the hidden subject but is never exported.
+- Hidden depth shapes: disc, sphere, cube, pyramid and cylinder.
+- Hidden text mode with **text only** or **text on lozenge**.
+- Text relief options: **raised** or **recessed** letters inside the lozenge.
+- Deterministic pattern generation using a numeric seed.
+- Random dots, textured stripes and geometric mosaic backgrounds.
+- Poster export at 300 dpi for A4, A3 and square formats.
+- Optional alignment dots in the preview and poster.
+- Local-only browser implementation with no external services.
 
-To view, look through the image as though focusing on a point behind it. Let the two guide dots merge into three before focusing on the pattern. Use parallel (wall-eyed) viewing; crossed-eye viewing reverses the intended depth. Try the practice disc, moderate depth, smaller spacing and random dots first. A larger screen or printed copy may help. Some people cannot fuse these images. Stop if viewing causes discomfort.
+## Why the lozenge option exists
 
-## Poster and image export
+Free-floating stereogram text can be hard to fuse because your eyes must resolve the overall 3D area and the letter shapes at the same time. The **lozenge** gives the viewer a large, simple 3D carrier shape first, so the letters are easier to distinguish once the capsule has fused.
 
-The unadorned design is 960 × 600 pixels. Choose A4/A3 portrait or landscape or 30 cm square, paper colour, optional title/subtitle and alignment dots for the 300-dpi poster PNG. The poster uses nearest-neighbour scaling of the original design, preserving its proportions and pixel texture; higher print resolution does not add new hidden detail. The guide-dot separation is scaled with the image. Image PNG exports the original pattern without paper, captions or guide dots.
+## Easy text settings
 
-The download panel retains a genuine download link and an open-image link after encoding. Share PNG is offered if native file sharing is supported. If an embedded social-media browser blocks downloads, open the application in a regular browser. The links refer to the last prepared PNG; regenerate after changing settings.
+The **Easy text settings** button now selects:
 
-## Implementation
+- Text on lozenge
+- Raised letters
+- Size 85
+- Depth 12
+- Repeat spacing 90
+- Pattern grain 2
+- Random dots
+- Monochrome palette
 
-`js/stereo-engine.js` is a deterministic, dependency-free engine. It generates a normalised depth map from geometric surfaces or bitmap text. For every scanline, nearer surfaces request a shorter horizontal disparity separation than distant surfaces. Candidates are processed in near-to-far separation buckets; approximate visibility checks reject occluded correspondences and one-to-one left/right links prevent inconsistent chains. Each accepted pair shares the same root colour. A seeded hash supplies the repeat texture; stripes and geometric patterns retain some random detail to assist matching. This is a discrete, approximate stereogram algorithm rather than a physically calibrated optical model. The original bitmap alphabet and PNG density helper are reused from Retro Print Studio, copied locally to keep this application independent.
+Try **HI**, **IAN** or **RETRO** first.
 
-`js/stereo.js` handles inputs, canvas rendering, depth preview and PNG downloads. No network service, accounts, AI or image uploads are required. The project source is MIT under the repository licence. Uploaded depth maps and multiple objects are intentionally out of scope for this first version.
+## Files in this update
 
-## Tests
+- `games/retro-stereogram-studio/index.html`
+- `games/retro-stereogram-studio/js/stereo-engine.js`
+- `games/retro-stereogram-studio/js/stereo.js`
+- `games/retro-stereogram-studio/README.md`
+- `test/test_retro_stereogram_studio.js`
 
-From the repository root:
+## Testing
 
-```sh
-node --test test/test_retro_stereogram_studio.js
+Run the regression tests from the repository root:
+
+```bash
 node --test test/*.js
 ```
 
-Automated tests cover geometry, depth ordering, occlusion checks, exact repeated-pixel constraints, deterministic texture, poster layout and PNG metadata. Human stereo perception and real-device viewing/printing require separate acceptance testing.
+This update adds coverage for the lozenge carrier, raised/recessed text depths and carrier/relief option validation.

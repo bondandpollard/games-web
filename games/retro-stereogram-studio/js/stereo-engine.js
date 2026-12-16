@@ -6,35 +6,62 @@ const SIZES={a4p:[2480,3508],a4l:[3508,2480],a3p:[3508,4961],a3l:[4961,3508],squ
 const PALETTES={mono:['#16191c','#747b80','#dce0e0','#ffffff'],retro:['#171f37','#e96449','#f2cb67','#8dd8b7','#e8e5d1'],ocean:['#10253d','#156a87','#5bc9d5','#c5f3e5','#eef9fc'],jewel:['#21152f','#683c92','#d15a87','#edb75c','#a6e3d3']};
 const SHAPES=['disc','sphere','cube','pyramid','cylinder','text','flat'];
 const PATTERNS=['dots','stripes','geometric'];
-const DEFAULTS={shape:'sphere',text:'RETRO',size:65,x:0,y:0,spacing:110,depth:24,grain:2,pattern:'dots',palette:'retro',seed:1983,guides:true,format:'a4l',paper:'cream',title:'',subtitle:''};
+const CARRIERS=['none','lozenge'];
+const RELIEFS=['raised','recessed'];
+const DEFAULTS={shape:'sphere',text:'RETRO',carrier:'none',relief:'raised',size:65,x:0,y:0,spacing:110,depth:24,grain:2,pattern:'dots',palette:'retro',seed:1983,guides:true,format:'a4l',paper:'cream',title:'',subtitle:''};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 function number(value,fallback,min,max){const n=Number(value);return Number.isFinite(n)?clamp(Math.round(n),min,max):fallback;}
 function cleanText(v,max=80){return String(v??'').trim().slice(0,max);}
-function settings(o={}){return {...DEFAULTS,...o,shape:SHAPES.includes(o.shape)?o.shape:DEFAULTS.shape,pattern:PATTERNS.includes(o.pattern)?o.pattern:DEFAULTS.pattern,palette:Object.hasOwn(PALETTES,o.palette)?o.palette:DEFAULTS.palette,size:number(o.size,65,25,85),x:number(o.x,0,-20,20),y:number(o.y,0,-20,20),spacing:number(o.spacing,110,70,150),depth:number(o.depth,24,0,40),grain:number(o.grain,2,1,5),seed:number(o.seed,1983,0,4294967295),text:cleanText(o.text??'RETRO',14),title:cleanText(o.title),subtitle:cleanText(o.subtitle),format:Object.hasOwn(SIZES,o.format)?o.format:'a4l',paper:['white','cream','dark'].includes(o.paper)?o.paper:'cream',guides:o.guides!==false};}
+function settings(o={}){return {...DEFAULTS,...o,shape:SHAPES.includes(o.shape)?o.shape:DEFAULTS.shape,pattern:PATTERNS.includes(o.pattern)?o.pattern:DEFAULTS.pattern,palette:Object.hasOwn(PALETTES,o.palette)?o.palette:DEFAULTS.palette,carrier:CARRIERS.includes(o.carrier)?o.carrier:DEFAULTS.carrier,relief:RELIEFS.includes(o.relief)?o.relief:DEFAULTS.relief,size:number(o.size,65,25,85),x:number(o.x,0,-20,20),y:number(o.y,0,-20,20),spacing:number(o.spacing,110,70,150),depth:number(o.depth,24,0,40),grain:number(o.grain,2,1,5),seed:number(o.seed,1983,0,4294967295),text:cleanText(o.text??'RETRO',14),title:cleanText(o.title),subtitle:cleanText(o.subtitle),format:Object.hasOwn(SIZES,o.format)?o.format:'a4l',paper:['white','cream','dark'].includes(o.paper)?o.paper:'cream',guides:o.guides!==false};}
 const glyphs={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,18,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,25,21,19,17,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,27,17],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],' ':[0,0,0,0,0,0,0],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12],':':[0,12,12,0,12,12,0],'/':[1,2,2,4,8,8,16],'&':[12,18,20,8,21,18,13],'!':[4,4,4,4,4,0,4],'?':[14,17,1,2,4,0,4],"'":[4,4,8,0,0,0,0],',':[0,0,0,0,0,4,8],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8],'+':[0,4,4,31,4,4,0],'=':[0,0,31,0,31,0,0],'#':[10,10,31,10,31,10,10]};
-
 Object.assign(glyphs,{'@':[14,17,23,21,23,16,14],'%':[25,25,2,4,8,19,19],'*':[0,21,14,31,14,21,0],';':[0,12,12,0,12,4,8],'_':[0,0,0,0,0,0,31],'$':[4,15,20,14,5,30,4],'|':[4,4,4,4,4,4,4],'█':[31,31,31,31,31,31,31]});
 function dimensions(w,h){if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>4096||h>4096||w*h>16000000)throw new RangeError('Invalid dimensions');}
 function triangle(x,y,a,b,c){const d=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/d,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/d,t=1-u-v;return u>=0&&v>=0&&t>=0?u*a[2]+v*b[2]+t*c[2]:0;}
 function quad(x,y,a,b,c,d){return Math.max(triangle(x,y,a,b,c),triangle(x,y,a,c,d));}
 function textGlyphs(value){return Array.from(cleanText(value,14).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),c=>Object.hasOwn(glyphs,c)?c:'?').join('');}
+function capsuleDepth(dx,dy,halfBody,halfHeight,depth){
+ const ax=Math.abs(dx), ay=Math.abs(dy); let z=0;
+ if(ax<=halfBody && ay<=halfHeight){
+  const edgeBlend=Math.max(0,1-Math.pow(ay/Math.max(halfHeight,.001),2));
+  z=depth*(0.84+0.16*edgeBlend);
+ }else{
+  const cx=Math.max(0,ax-halfBody), cy=ay;
+  if(cx*cx+cy*cy<=halfHeight*halfHeight){
+   const radial=Math.sqrt(cx*cx+cy*cy)/Math.max(halfHeight,.001);
+   z=depth*(0.86+0.14*(1-radial));
+  }
+ }
+ return z;
+}
 function depthMap(w,h,options={}){
  dimensions(w,h);const o=settings(options),data=new Float32Array(w*h),cx=w*(.5+o.x/100),cy=h*(.5+o.y/100),r=Math.min(w,h)*o.size/200;
  if(o.shape==='flat')return data;
- // Bold bitmap text: thicken each inked cell by a quarter cell on all
- // sides, with two-cell inter-letter spacing to preserve distinct letters.
- // Draw directly into the depth map; all other shape geometry is unchanged.
  if(o.shape==='text'){
   const word=textGlyphs(o.text);if(!word.length)return data;
   const bold=.25,advance=7,units=word.length*advance-2;
   const unit=Math.min(r*2/(7+2*bold),w*Math.min(.86,.84*o.size/65)/(units+2*bold));
-  const x0=cx-units*unit/2,y0=cy-3.5*unit;
+  const textWidth=units*unit, textHeight=7*unit;
+  const x0=cx-textWidth/2,y0=cy-textHeight/2;
+  if(o.carrier==='lozenge'){
+   const padX=1.8*unit,padY=1.2*unit;
+   const totalWidth=textWidth+2*padX,totalHeight=textHeight+2*padY;
+   const halfHeight=totalHeight/2, halfBody=Math.max(0,totalWidth/2-halfHeight);
+   const left=Math.max(0,Math.floor(cx-(halfBody+halfHeight)-2));
+   const right=Math.min(w,Math.ceil(cx+(halfBody+halfHeight)+2));
+   const top=Math.max(0,Math.floor(cy-halfHeight-2));
+   const bottom=Math.min(h,Math.ceil(cy+halfHeight+2));
+   for(let py=top;py<bottom;py++)for(let px=left;px<right;px++){
+    const z=capsuleDepth(px+.5-cx,py+.5-cy,halfBody,halfHeight,.58);
+    if(z>0)data[py*w+px]=z;
+   }
+  }
+  const letterDepth=o.carrier==='lozenge'?(o.relief==='recessed'?.28:.9):.9;
   for(let i=0;i<word.length;i++)for(let gy=0;gy<7;gy++)for(let gx=0;gx<5;gx++)if(glyphs[word[i]][gy]&(1<<(4-gx))){
    const left=Math.max(0,Math.ceil(x0+(i*advance+gx-bold)*unit-.5));
    const right=Math.min(w,Math.ceil(x0+(i*advance+gx+1+bold)*unit-.5));
    const top=Math.max(0,Math.ceil(y0+(gy-bold)*unit-.5));
    const bottom=Math.min(h,Math.ceil(y0+(gy+1+bold)*unit-.5));
-   if(right>left)for(let py=top;py<bottom;py++)data.fill(.9,py*w+left,py*w+right);
+   if(right>left)for(let py=top;py<bottom;py++)data.fill(letterDepth,py*w+left,py*w+right);
   }
   return data;
  }
@@ -79,5 +106,5 @@ function posterLayout(options={}){const o=settings(options),[width,height]=SIZES
 function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 // PNG pHYs: pixels per metre, with metre unit flag. Replace any browser-supplied pHYs.
 function withDpi(bytes,dpi=DPI){const sig=[137,80,78,71,13,10,26,10];if(bytes.length<33||sig.some((b,i)=>bytes[i]!==b))throw new Error('Invalid PNG');if(!Number.isFinite(dpi)||dpi<=0||dpi>100000)throw new RangeError('Invalid DPI');const chunk=new Uint8Array(21),v=new DataView(chunk.buffer);v.setUint32(0,9);chunk.set([112,72,89,115],4);const ppm=Math.round(dpi/0.0254);v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1;v.setUint32(17,crc32(chunk.subarray(4,17)));const parts=[bytes.subarray(0,8)],view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let p=8,ended=false;while(p+12<=bytes.length){const len=view.getUint32(p),end=p+12+len;if(end>bytes.length)throw new Error('Invalid PNG chunk');const type=String.fromCharCode(...bytes.subarray(p+4,p+8));if(p===8&&(type!=='IHDR'||len!==13))throw new Error('Invalid PNG header');if(type!=='pHYs')parts.push(bytes.subarray(p,end));if(type==='IHDR')parts.push(chunk);p=end;if(type==='IEND'){ended=true;break;}}if(!ended||p!==bytes.length)throw new Error('Invalid PNG end');const result=new Uint8Array(parts.reduce((n,a)=>n+a.length,0));let off=0;for(const a of parts){result.set(a,off);off+=a.length;}return result;}
-return {DPI,WIDTH,HEIGHT,SIZES,PALETTES,SHAPES,PATTERNS,DEFAULTS,settings,textGlyphs,depthMap,separation,visible,rowLinks,generate,posterLayout,withDpi};
+return {DPI,WIDTH,HEIGHT,SIZES,PALETTES,SHAPES,PATTERNS,CARRIERS,RELIEFS,DEFAULTS,settings,textGlyphs,depthMap,separation,visible,rowLinks,generate,posterLayout,withDpi};
 });

@@ -3,8 +3,8 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const E=require('../games/retro-stereogram-studio/js/stereo-engine.js');
 const opts={spacing:70,depth:20,grain:1,seed:42};
 const pixel=(a,w,x,y)=>Array.from(a.subarray((y*w+x)*4,(y*w+x)*4+4));
-test('defaults and bounds',()=>{const o=E.settings({spacing:1000,depth:-5,size:1,grain:9,x:100,seed:-2});assert.equal(o.spacing,150);assert.equal(o.depth,0);assert.equal(o.size,25);assert.equal(o.grain,5);assert.equal(o.x,20);assert.equal(o.seed,0);assert.equal(E.settings().shape,'sphere');});
-test('invalid enum values revert to defaults',()=>{const o=E.settings({shape:'bad',palette:'__proto__',pattern:'bad',format:'bad',paper:'bad'});assert.equal(o.shape,'sphere');assert.equal(o.palette,'retro');assert.equal(o.pattern,'dots');assert.equal(o.format,'a4l');assert.equal(o.paper,'cream');});
+test('defaults and bounds',()=>{const o=E.settings({spacing:1000,depth:-5,size:1,grain:9,x:100,seed:-2});assert.equal(o.spacing,150);assert.equal(o.depth,0);assert.equal(o.size,25);assert.equal(o.grain,5);assert.equal(o.x,20);assert.equal(o.seed,0);assert.equal(E.settings().shape,'sphere');assert.equal(E.settings().carrier,'none');assert.equal(E.settings().relief,'raised');});
+test('invalid enum values revert to defaults',()=>{const o=E.settings({shape:'bad',palette:'__proto__',pattern:'bad',format:'bad',paper:'bad',carrier:'weird',relief:'weird'});assert.equal(o.shape,'sphere');assert.equal(o.palette,'retro');assert.equal(o.pattern,'dots');assert.equal(o.format,'a4l');assert.equal(o.paper,'cream');assert.equal(o.carrier,'none');assert.equal(o.relief,'raised');});
 test('dimensions and depth map mismatch rejected',()=>{assert.throws(()=>E.depthMap(0,20),RangeError);assert.throws(()=>E.generate(20,10,new Float32Array(4)),RangeError);});
 test('flat depth map is zero',()=>assert.ok(E.depthMap(300,180,{shape:'flat'}).every(v=>v===0)));
 for(const shape of E.SHAPES.filter(s=>s!=='flat'))test(`${shape}: finite, non-empty, bounded depth map`,()=>{const m=E.depthMap(320,200,{shape});assert.ok(m.every(v=>v>=0&&v<=1));assert.ok(m.some(v=>v>.3));assert.equal(m[0],0);});
@@ -48,4 +48,19 @@ test('easy text settings encode both near and background correspondences',()=>{
  const w=960,h=600,o={shape:'text',text:'HI',size:85,spacing:90,depth:12,grain:2,palette:'mono',pattern:'dots'},m=E.depthMap(w,h,o),a=E.generate(w,h,m,o),y=300,row=m.subarray(y*w,(y+1)*w),links=E.rowLinks(row,o.spacing,o.depth);let near=0,far=0;
  for(let r=0;r<w;r++)if(links[r]>=0){const l=links[r];assert.deepEqual(pixel(a,w,l,y),pixel(a,w,r,y));if(r-l===79)near++;if(r-l===90)far++;}
  assert.ok(near>100);assert.ok(far>100);
+});
+test('lozenge carrier adds an intermediate depth region',()=>{
+ const w=960,h=600,m=E.depthMap(w,h,{shape:'text',text:'HI',size:85,carrier:'lozenge',relief:'raised'});
+ let mid=0,high=0;for(const z of m){if(z>.45&&z<.8)mid++;if(z>.85)high++;}
+ assert.ok(mid>10000);assert.ok(high>5000);
+});
+test('recessed letters remain behind the lozenge surface',()=>{
+ const w=960,h=600,m=E.depthMap(w,h,{shape:'text',text:'HI',size:85,carrier:'lozenge',relief:'recessed'});
+ let recessed=0,carrier=0;for(const z of m){if(z>.2&&z<.4)recessed++;if(z>.45&&z<.8)carrier++;}
+ assert.ok(recessed>5000);assert.ok(carrier>10000);
+});
+test('lozenge easy text produces both letter and carrier correspondences',()=>{
+ const w=960,h=600,o={shape:'text',text:'HI',carrier:'lozenge',relief:'raised',size:85,spacing:90,depth:12,grain:2,palette:'mono',pattern:'dots'},m=E.depthMap(w,h,o),a=E.generate(w,h,m,o),y=300,row=m.subarray(y*w,(y+1)*w),links=E.rowLinks(row,o.spacing,o.depth);let near=0,mid=0;
+ for(let r=0;r<w;r++)if(links[r]>=0){const l=links[r],gap=r-l;assert.deepEqual(pixel(a,w,l,y),pixel(a,w,r,y));if(gap===79)near++;else if(gap===83||gap===84)mid++;}
+ assert.ok(near>50);assert.ok(mid>50);
 });
