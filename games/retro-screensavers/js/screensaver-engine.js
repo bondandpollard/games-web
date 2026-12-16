@@ -15,23 +15,80 @@ const INVADER_FRAMES=[
  ['..#.....#..','...#...#...','..#######..','.##.###.##.','###########','#.#######.#','#.#.....#.#','...##.##...'],
  ['..#.....#..','#..#...#..#','#.#######.#','###.###.###','###########','.#########.','..#.....#..','.#.......#.']
 ];
+// Original pixel artwork. A different palette for each object keeps it recognisable.
+function rotateSprite(rows){return Array.from({length:rows[0].length},(_,x)=>rows.map(row=>row[x]).reverse().join(''));}
+const ROCK=[
+ '....###....','..##+++##..','.##++#++##.','##+++##++#.',
+ '#++oo+++###','##+oo+##++#','#++++##+++#','##+++o++##.',
+ '.#+++++##..','..##++##...','....###....'
+];
+const rockFrames=[ROCK];for(let i=1;i<4;i++)rockFrames.push(rotateSprite(rockFrames[i-1]));
+const SPRITES={
+ invader:{frames:INVADER_FRAMES,palette:{'#':'#a5ed70'},fps:2,bob:.035},
+ ufo:{frames:[
+  ['.......###.......','.....##+++##.....','....#+++++++#....','..#############..','.##o##o###o##o##.','#################','..#############..','.....#####.......'],
+  ['.......###.......','.....##+++##.....','....#+++++++#....','..#############..','.##*##*###*##*##.','#################','..#############..','.....#####.......']
+ ],palette:{'#':'#a5b9c4','+':'#78e9fa','o':'#526779','*':'#ffe47c'},fps:2,bob:.025},
+ asteroid:{frames:rockFrames,palette:{'#':'#98816d','+':'#b9a591','o':'#55483f'},fps:1.5,bob:.018},
+ shuttle:{frames:[[
+  '.....o###...............................',
+  '.....o##+#..............................',
+  '......o##+#.............................',
+  '......o##+##............................',
+  '......o###+##...........................',
+  '......o####+##..........................',
+  '.......o#######++.............####......',
+  '.tteeeee##+++###+++..........##tot##....',
+  '.tteeee#+++###################tttot##...',
+  '.tteee#####ssssssssssssssssss###tttt##..',
+  'tteeee##########ooo###oooott##o#######ot',
+  'tteeee#########o+++++++ttt############tt',
+  'tteeeett####o++++++#+tt##############tt.',
+  'tteeeeeeto+++++++##ttttttttttttttttttt..',
+  '....eeeee++++++##+ttttttttttttttt.......',
+  '........o######+ot......................',
+  '........+++++++tt.......................',
+  '.......tttttttt.........................'
+ ]],palette:{'#':'#f0f2f4','+':'#b3c1cc','o':'#657783','t':'#303944','e':'#8d969f','s':'#ffffff'},fps:1,bob:.008,facesRight:true,displayWidth:19},
+ satellite:{frames:[
+  ['.....................','..........#..........','..........#..........','.........###.........','#######.#####.#######','#o+o+o###***###o+o+o#','#o+o+o###***###o+o+o#','#######.#####.#######','.........###.........','..........#..........','.....................']
+ ],palette:{'#':'#c5d1dd','+':'#638bdf','o':'#234984','*':'#e6bb65'},fps:1,bob:0}
+};
+// Pad shorter rows to the sprite width; all frames share a common rectangular grid.
+for(const sprite of Object.values(SPRITES)){
+ const width=Math.max(...sprite.frames.flat().map(row=>row.length));
+ sprite.frames=sprite.frames.map(rows=>rows.map(row=>row.padEnd(width,'.')));
+}
+const SURPRISE_TYPES=Object.freeze(Object.keys(SPRITES));
 function invaderWait(rng){return 25+45*rng();}
-function createInvader(seed=1985){const rng=random(seed);return {rng,wait:invaderWait(rng),flight:null};}
-function advanceInvader(state,dt){
+function createSurprise(seed=1985,mode='mixed'){
+ if(!['off','invader','mixed'].includes(mode))throw new RangeError('Invalid surprise mode');
+ const rng=random(seed);return {rng,mode,wait:invaderWait(rng),flight:null};
+}
+// Keep the original invader-only engine entry points for existing tests and callers.
+function createInvader(seed=1985){return createSurprise(seed,'invader');}
+function advanceSurprise(state,dt){
  if(!Number.isFinite(dt)||dt<0)throw new RangeError('Invalid surprise time');
+ if(state.mode==='off')return null;
  while(dt>0){
   if(!state.flight){
    if(dt<state.wait){state.wait-=dt;break;}
    dt-=state.wait;state.wait=0;
-   state.flight={elapsed:0,duration:8+4*state.rng(),direction:state.rng()<.5?1:-1,y:.24+.52*state.rng(),phase:state.rng()*Math.PI*2};
+   const kind=state.mode==='mixed'?SURPRISE_TYPES[Math.floor(state.rng()*SURPRISE_TYPES.length)]:'invader';
+   state.flight={kind,elapsed:0,duration:8+4*state.rng(),direction:state.rng()<.5?1:-1,y:.24+.52*state.rng(),phase:state.rng()*Math.PI*2};
   }else{
    const remaining=state.flight.duration-state.flight.elapsed;
    if(dt<remaining){state.flight.elapsed+=dt;break;}
    dt-=remaining;state.flight=null;state.wait=invaderWait(state.rng);
   }
  }
- return invaderPose(state);
+ return surprisePose(state);
 }
-function invaderPose(state){const f=state.flight;if(!f)return null;const p=clamp(f.elapsed/f.duration,0,1),x=-.12+1.24*p;return {x:f.direction===1?x:1-x,y:f.y+.035*Math.sin(p*Math.PI*2+f.phase),frame:Math.floor(f.elapsed*2)%2};}
-return {NEAR,FAR,random,star,create,project,visible,advance,pose,normaliseText,INVADER_FRAMES,createInvader,advanceInvader,invaderPose};
+function surprisePose(state){
+ const f=state.flight;if(!f||state.mode==='off')return null;
+ const sprite=SPRITES[f.kind],p=clamp(f.elapsed/f.duration,0,1),x=-.12+1.24*p;
+ return {kind:f.kind,direction:f.direction,x:f.direction===1?x:1-x,y:f.y+sprite.bob*Math.sin(p*Math.PI*2+f.phase),frame:Math.floor(f.elapsed*sprite.fps)%sprite.frames.length};
+}
+const advanceInvader=advanceSurprise,invaderPose=surprisePose;
+return {NEAR,FAR,random,star,create,project,visible,advance,pose,normaliseText,INVADER_FRAMES,SPRITES,SURPRISE_TYPES,createSurprise,advanceSurprise,surprisePose,createInvader,advanceInvader,invaderPose};
 });
