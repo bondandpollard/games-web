@@ -55,6 +55,15 @@ const PRESETS={
 const LINE_PRESETS={line80:{...PRESETS.fanfold,size:'line80'},line132:{...PRESETS.fanfold,size:'line132'}};
 function captionText(value){return String(value||'').trim().slice(0,100);}
 function bitmapText(value){return Array.from(captionText(value).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),c=>Object.hasOwn(glyphs,c)?c:'?').join('');}
+// Preserve the existing fanfold key for presets; it now selects single-line ruling.
+function fanfoldRows(paper){return paper==='fanfold'?1:paper==='fanfold3'?3:0;}
+// Align bands to character rows. Fixed pages use 50 px per row at 300 dpi.
+function fanfoldBands(L,paper){
+ const stripe=(L.cellH||CELL_H*L.scale)*fanfoldRows(paper),bands=[];
+ if(!Number.isFinite(stripe)||stripe<=0||!Number.isFinite(L.h)||L.h<=0)return bands;
+ for(let offset=0;offset<L.h;offset+=stripe*2)bands.push({y:L.y+offset,height:Math.min(stripe,L.h-offset)});
+ return bands;
+}
 function layout(cols,rows,opts={}){
  const f=lineFormat(opts.size);
  if(f){
@@ -62,7 +71,7 @@ function layout(cols,rows,opts={}){
   return {width:f.width,height:f.height,x:(f.width-w)/2,y:0,w,h,scale:LINE_CELL_W/CELL_W,cellW:LINE_CELL_W,cellH:LINE_CELL_H,caption:'',subtitle:'',cap:0,capY:0,side:Math.round((f.width-w)/2),margin:0,fixed:true};
  }
  const [width,height]=SIZES[opts.size]||SIZES.a4p,margin=Math.round(Math.min(width,height)*.075),caption=captionText(opts.caption),subtitle=captionText(opts.subtitle),top=opts['caption-position']==='top';
- const side=opts.paper==='fanfold'?Math.round(width*.07):0,cap=caption||subtitle?Math.round(Math.min(width,height)*(caption && subtitle ? .12 : .075)):0;
+ const side=fanfoldRows(opts.paper)?Math.round(width*.07):0,cap=caption||subtitle?Math.round(Math.min(width,height)*(caption && subtitle ? .12 : .075)):0;
  const scale=Math.min((width-2*margin-2*side)/(cols*CELL_W),(height-2*margin-cap)/(rows*CELL_H)),w=cols*CELL_W*scale,h=rows*CELL_H*scale;
  const y=(height-cap-h)/2+(top?cap:0),capY=top?margin:height-margin-cap;
  return {width,height,x:(width-w)/2,y,w,h,scale,caption,subtitle,cap,capY,side,margin};
@@ -70,5 +79,5 @@ function layout(cols,rows,opts={}){
 function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 // PNG pHYs: pixels per metre, with metre unit flag. Replace any browser-supplied pHYs.
 function withDpi(bytes,dpi=DPI){const sig=[137,80,78,71,13,10,26,10];if(bytes.length<33||sig.some((b,i)=>bytes[i]!==b))throw new Error('Invalid PNG');if(!Number.isFinite(dpi)||dpi<=0||dpi>100000)throw new RangeError('Invalid DPI');const chunk=new Uint8Array(21),v=new DataView(chunk.buffer);v.setUint32(0,9);chunk.set([112,72,89,115],4);const ppm=Math.round(dpi/0.0254);v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1;v.setUint32(17,crc32(chunk.subarray(4,17)));const parts=[bytes.subarray(0,8)],view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let p=8,ended=false;while(p+12<=bytes.length){const len=view.getUint32(p),end=p+12+len;if(end>bytes.length)throw new Error('Invalid PNG chunk');const type=String.fromCharCode(...bytes.subarray(p+4,p+8));if(p===8&&(type!=='IHDR'||len!==13))throw new Error('Invalid PNG header');if(type!=='pHYs')parts.push(bytes.subarray(p,end));if(type==='IHDR')parts.push(chunk);p=end;if(type==='IEND'){ended=true;break;}}if(!ended||p!==bytes.length)throw new Error('Invalid PNG end');const result=new Uint8Array(parts.reduce((n,a)=>n+a.length,0));let off=0;for(const a of parts){result.set(a,off);off+=a.length;}return result;}
-return {DPI,SIZES,CELL_W,CELL_H,glyphs,SETS,density,ramp,grid,luminance,convert,layout,withDpi,PRESETS,bitmapText,LINE_FORMATS,LINE_PRESETS,lineFormat,printSize,fitLinePage,composeLinePage,textExport};
+return {DPI,SIZES,CELL_W,CELL_H,glyphs,SETS,density,ramp,grid,luminance,convert,layout,withDpi,PRESETS,bitmapText,LINE_FORMATS,LINE_PRESETS,lineFormat,printSize,fitLinePage,composeLinePage,textExport,fanfoldRows,fanfoldBands};
 });

@@ -8,9 +8,13 @@ Open `index.html` in a modern browser. A NASA example photograph is included. Op
 
 ## Classic continuous stationery
 
-Choose **Classic 80** (80 columns × 66 lines on 9½ × 11 inch paper) or **Classic 132** (132 × 66 on 14⅞ × 11 inch paper). Both presets select the green-bar paper and black dot-matrix ribbon, and the corresponding paper size can also be selected independently. The PNG is rendered at 300 dpi with a fixed 10 characters per inch and 6 lines per inch. The full page measures 2850 × 3300 or 4463 × 3300 pixels respectively. These are representative paper sizes; actual stationery and printer margins vary. Select an A4/A3/square format to return to the variable-grid poster layout.
+Choose **Classic 80** (80 columns × 66 lines on 9½ × 11 inch paper) or **Classic 132** (132 × 66 on 14⅞ × 11 inch paper). Both presets select single-line green-bar paper and black dot-matrix ribbon, and the corresponding paper size can also be selected independently. The PNG is rendered at 300 dpi with a fixed 10 characters per inch and 6 lines per inch. The full page measures 2850 × 3300 or 4463 × 3300 pixels respectively. These are representative paper sizes; actual stationery and printer margins vary. Select an A4/A3/square format to return to the variable-grid poster layout.
 
 The photo is fitted proportionally inside the fixed grid with blank padding, not stretched or cropped. Optional title and subtitle occupy character rows in the same grid and use the bitmap alphabet. Caption typography and detail controls are locked in fixed-grid mode; other character and paper settings remain adjustable. The text export preserves all 66 rows, including trailing spaces, uses CRLF between lines and optionally appends a form feed (ASCII 12). The form feed is off by default because some printers automatically advance after 66 lines. There is no automatic multi-page pagination: each image creates one page. For actual vintage hardware, select an ASCII character set (not Unicode block shading), configure 10 CPI / 6 LPI and check the printer's paper width, margins and page-eject settings. The PNG's exact physical dimensions depend on the print driver's scaling and margins; use actual-size printing where supported.
+
+## Green-bar ruling
+
+The Paper selector offers **Green-bar fanfold — single line** and **Green-bar fanfold — three lines**, as well as cream and white paper. Classic fanfold, Blue ribbon print, Classic 80 and Classic 132 use single-line ruling by default. The three-line option retains the earlier appearance. In fixed 66-line formats, each green or white band is ⅙ inch (50 pixels at 300 dpi) or ½ inch (150 pixels), respectively. Both styles keep the same tractor-feed holes and perforations. In variable-grid poster formats the bands follow the artwork's scaled character rows. Ruling is purely decorative and does not alter the character grid or text export.
 
 ## Saving on mobile
 
