@@ -3,16 +3,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Play free retro games and educational applications, including Acorn Electron tributes, 1980s restorations and new arcade adventures. No installation or registration required.">
+    <meta name="description" content="Play free retro games, explore Acorn Electron tributes and create printable retro digital art. No installation or registration required.">
     <meta name="theme-color" content="#101322">
-    <title>Retro Arcade | Free browser games</title>
+    <title>Retro Arcade | Free games and art studio</title>
     <link rel="stylesheet" href="css/arcade.css">
     <style>
         /* Space the independent arcade collections without changing the shared stylesheet. */
         .arcade-collection + .arcade-collection { margin-top: 40px; }
         .arcade-collection .section-heading { flex-wrap: wrap; }
         .game-info .source-credit { font-size: .78rem; margin-bottom: 12px; }
-         .retro-planets { --accent: #72dfea; }
+        .retro-planets { --accent: #72dfea; }
         .retro-patterns { --accent: #efd17b; }
         .retro-print-studio { --accent: #e2cc99; }
         .retro-bugzap { --accent: #b8f5d6; }
@@ -21,6 +21,16 @@
         .retro-dodgems { --accent: #ff899b; }
         .retro-turtle { --accent: #a5edbd; }
         .collection-intro { color: var(--muted); margin: -4px 0 18px; }
+        .collection-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
+        .collection-nav a { padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; font-size: .85rem; }
+        .collection-nav a:hover, .collection-nav a:focus-visible { border-color: var(--green); color: var(--green); }
+        .collection-nav a[href="#retro-art-studio"] { color: #efd17b; border-color: #89784b; }
+        .art-studio .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .art-studio .game-art { background: #090d18; aspect-ratio: 16 / 10; padding: 14px; }
+        .art-studio .game-art img { object-fit: contain; }
+        .art-studio .art-number { background: #101322; padding: 3px 7px; border-radius: 4px; z-index: 1; }
+        .art-studio .game-info { padding: 22px; }
+        @media (max-width: 600px) { .art-studio .game-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -34,6 +44,14 @@
 
     <main class="container">
         <p class="game-count">21 applications</p>
+        <nav class="collection-nav" aria-label="Arcade collections">
+            <a href="#ian-bond-originals-heading">Ian Bond Originals</a>
+            <a href="#acorn-electron-tribute-heading">Acorn Electron Tribute</a>
+            <a href="#classic-arcade-heading">Classic Arcade</a>
+            <a href="#sports-and-racing-heading">Sports and Racing</a>
+            <a href="#new-and-enhanced-heading">New and Enhanced Games</a>
+            <a href="#retro-art-studio">Retro Art Studio</a>
+        </nav>
         <section class="arcade-collection" aria-labelledby="ian-bond-originals-heading">
             <div class="section-heading">
                 <h2 id="ian-bond-originals-heading">Ian Bond Originals</h2>
@@ -333,17 +351,16 @@
             </div>
         </section>
 
-        <section class="arcade-collection" aria-labelledby="retro-art-studio-heading">
+        <section id="retro-art-studio" class="arcade-collection art-studio" aria-labelledby="retro-art-studio-heading">
             <div class="section-heading">
                 <h2 id="retro-art-studio-heading">Retro Art Studio</h2>
             </div>
-            <p class="collection-intro">Create your own retro digital artwork, from mathematical patterns to character portraits. Export high-resolution prints, right in your browser.</p>
+            <p class="collection-intro">Create geometric posters and vintage character portraits. Both tools export high-resolution 300-dpi prints, directly in your browser, without uploading your images.</p>
             <div class="game-grid">
                 <article class="game-card retro-patterns">
                     <div class="game-art" aria-hidden="true">
                         <span class="art-number">20</span>
-                        <span class="art-title">RETRO<br>PATTERNS</span>
-                        <span class="art-detail">2026 / MATHEMATICAL ART</span>
+                        <img src="images/retro-patterns-poster.webp" alt="" loading="lazy" width="360" height="509">
                     </div>
                     <div class="game-info">
                         <p class="game-type">Introductory Cassette tribute</p>
@@ -356,8 +373,7 @@
                 <article class="game-card retro-print-studio">
                     <div class="game-art" aria-hidden="true">
                         <span class="art-number">21</span>
-                        <span class="art-title">RETRO<br>PRINT STUDIO</span>
-                        <span class="art-detail">2026 / CHARACTER ART</span>
+                        <img src="images/retro-print-studio-poster.webp" alt="" loading="lazy" width="360" height="509">
                     </div>
                     <div class="game-info">
                         <p class="game-type">2026 original art tool</p>
@@ -374,7 +390,7 @@
 
     <footer class="site-footer">
         <div class="container">
-            <p>Games by Ian Bond &middot; &copy; 2026 Bond &amp; Pollard Ltd</p>
+            <p>Games and creative tools by Ian Bond &middot; &copy; 2026 Bond &amp; Pollard Ltd</p>
             <p class="legal">Independent retro gaming projects. Star Wars is an unofficial restoration, not an official Star Wars product.</p>
         </div>
     </footer>

@@ -20,9 +20,24 @@ function convert(rgba,cols,rows,opts={}){
  for(let y=0;y<rows;y++){let line='';for(let x=0;x<cols;x++){const i=y*cols+x,v=clamp(values[i],0,max);let best=r[0];for(const g of r)if(Math.abs(g.d-v)<Math.abs(best.d-v))best=g;line+=best.c;
  if(opts.dither){const e=v-best.d; if(x+1<cols)values[i+1]+=e*7/16;if(y+1<rows){if(x>0)values[i+cols-1]+=e*3/16;values[i+cols]+=e*5/16;if(x+1<cols)values[i+cols+1]+=e/16;}}}out.push(line);}return out;
 }
-function layout(cols,rows,opts={}){const [width,height]=SIZES[opts.size]||SIZES.a4p,margin=Math.round(Math.min(width,height)*.075),caption=String(opts.caption||'').trim().slice(0,100);const tractor=opts.paper==='fanfold',side=tractor?Math.round(width*.07):0,cap=caption?Math.round(Math.min(width,height)*.075):0;const scale=Math.min((width-2*margin-2*side)/(cols*CELL_W),(height-2*margin-cap)/(rows*CELL_H));const w=cols*CELL_W*scale,h=rows*CELL_H*scale;return {width,height,x:(width-w)/2,y:(height-cap-h)/2,w,h,scale,caption,cap,side,margin};}
+// Presets never replace a source photo, print size or caption.
+const PRESETS={
+ fanfold:{style:'dots',charset:'classic',columns:'100',brightness:'0',contrast:'120',dither:true,invert:false,paper:'fanfold',ink:'#1b2021'},
+ portrait:{style:'solid',charset:'letters',columns:'160',brightness:'0',contrast:'125',dither:true,invert:false,paper:'white',ink:'#1b2021'},
+ gallery:{style:'solid',charset:'classic',columns:'120',brightness:'0',contrast:'145',dither:true,invert:false,paper:'cream',ink:'#1b2021'},
+ blue:{style:'dots',charset:'classic',columns:'100',brightness:'0',contrast:'120',dither:true,invert:false,paper:'fanfold',ink:'#203a76'}
+};
+function captionText(value){return String(value||'').trim().slice(0,100);}
+function bitmapText(value){return Array.from(captionText(value).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),c=>Object.hasOwn(glyphs,c)?c:'?').join('');}
+function layout(cols,rows,opts={}){
+ const [width,height]=SIZES[opts.size]||SIZES.a4p,margin=Math.round(Math.min(width,height)*.075),caption=captionText(opts.caption),subtitle=captionText(opts.subtitle),top=opts['caption-position']==='top';
+ const side=opts.paper==='fanfold'?Math.round(width*.07):0,cap=caption||subtitle?Math.round(Math.min(width,height)*(caption && subtitle ? .12 : .075)):0;
+ const scale=Math.min((width-2*margin-2*side)/(cols*CELL_W),(height-2*margin-cap)/(rows*CELL_H)),w=cols*CELL_W*scale,h=rows*CELL_H*scale;
+ const y=(height-cap-h)/2+(top?cap:0),capY=top?margin:height-margin-cap;
+ return {width,height,x:(width-w)/2,y,w,h,scale,caption,subtitle,cap,capY,side,margin};
+}
 function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 // PNG pHYs: pixels per metre, with metre unit flag. Replace any browser-supplied pHYs.
 function withDpi(bytes,dpi=DPI){const sig=[137,80,78,71,13,10,26,10];if(bytes.length<33||sig.some((b,i)=>bytes[i]!==b))throw new Error('Invalid PNG');if(!Number.isFinite(dpi)||dpi<=0||dpi>100000)throw new RangeError('Invalid DPI');const chunk=new Uint8Array(21),v=new DataView(chunk.buffer);v.setUint32(0,9);chunk.set([112,72,89,115],4);const ppm=Math.round(dpi/0.0254);v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1;v.setUint32(17,crc32(chunk.subarray(4,17)));const parts=[bytes.subarray(0,8)],view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let p=8,ended=false;while(p+12<=bytes.length){const len=view.getUint32(p),end=p+12+len;if(end>bytes.length)throw new Error('Invalid PNG chunk');const type=String.fromCharCode(...bytes.subarray(p+4,p+8));if(p===8&&(type!=='IHDR'||len!==13))throw new Error('Invalid PNG header');if(type!=='pHYs')parts.push(bytes.subarray(p,end));if(type==='IHDR')parts.push(chunk);p=end;if(type==='IEND'){ended=true;break;}}if(!ended||p!==bytes.length)throw new Error('Invalid PNG end');const result=new Uint8Array(parts.reduce((n,a)=>n+a.length,0));let off=0;for(const a of parts){result.set(a,off);off+=a.length;}return result;}
-return {DPI,SIZES,CELL_W,CELL_H,glyphs,SETS,density,ramp,grid,luminance,convert,layout,withDpi};
+return {DPI,SIZES,CELL_W,CELL_H,glyphs,SETS,density,ramp,grid,luminance,convert,layout,withDpi,PRESETS,bitmapText};
 });

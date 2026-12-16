@@ -29,3 +29,16 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
 test('PNG gets 300-dpi metadata',()=>{const b=Buffer.from(E.withDpi(png));assert.equal(b.toString('ascii',37,41),'pHYs');assert.equal(b.readUInt32BE(41),11811);assert.equal(b.readUInt32BE(45),11811);assert.equal(b[49],1);});
 test('existing DPI chunk replaced',()=>assert.equal(Buffer.from(E.withDpi(E.withDpi(png,96))).length,png.length+21));
 test('bad PNG rejected',()=>assert.throws(()=>E.withDpi(new Uint8Array(40))));
+
+test('four presets contain valid character and paper settings',()=>{assert.equal(Object.keys(E.PRESETS).length,4);for(const p of Object.values(E.PRESETS)){assert.ok(['dots','solid'].includes(p.style));assert.ok(Object.hasOwn(E.SETS,p.charset));assert.ok(['white','cream','fanfold'].includes(p.paper));assert.ok(+p.columns>=20&&+p.columns<=200);}});
+test('presets never replace source, size or caption settings',()=>{for(const p of Object.values(E.PRESETS))for(const key of ['size','caption','subtitle','photo','caption-position','caption-font'])assert.ok(!Object.hasOwn(p,key));});
+test('blue ribbon preset selects blue ink',()=>assert.equal(E.PRESETS.blue.ink,'#203a76'));
+test('fine portrait preset increases detail',()=>assert.ok(+E.PRESETS.portrait.columns>+E.PRESETS.fanfold.columns));
+test('bitmap title uppercases and transliterates accented text',()=>assert.equal(E.bitmapText('  Café 1985!  '),'CAFE 1985!'));
+test('unsupported bitmap glyphs become question marks',()=>assert.equal(E.bitmapText('A🙂B'),'A?B'));
+test('bitmap captions have bounded length',()=>assert.equal(E.bitmapText('A'.repeat(200)).length,100));
+test('whitespace captions reserve no space',()=>assert.equal(E.layout(100,100,{caption:' ',subtitle:' '}).cap,0));
+test('subtitle alone reserves caption space',()=>assert.ok(E.layout(100,100,{subtitle:'1985'}).cap>0));
+test('two captions reserve more space than one',()=>assert.ok(E.layout(100,100,{caption:'TITLE',subtitle:'1985'}).cap>E.layout(100,100,{caption:'TITLE'}).cap));
+test('top and bottom placement preserve artwork size',()=>{const a=E.layout(100,100,{caption:'TITLE',subtitle:'1985'}),b=E.layout(100,100,{caption:'TITLE',subtitle:'1985','caption-position':'top'});assert.equal(a.w,b.w);assert.equal(a.h,b.h);assert.equal(b.y-a.y,a.cap);});
+test('all sizes, caption combinations and placements stay within paper and avoid overlap',()=>{for(const size of Object.keys(E.SIZES))for(const paper of ['white','cream','fanfold'])for(const [cols,rows] of [[20,1],[200,400],[100,67]])for(const position of ['top','bottom'])for(const [caption,subtitle] of [['',''],['TITLE',''],['','SUBTITLE'],['TITLE','SUBTITLE']]){const L=E.layout(cols,rows,{size,paper,caption,subtitle,'caption-position':position});assert.ok(L.x>=L.side+L.margin-1e-6&&L.x+L.w<=L.width-L.side-L.margin+1e-6);assert.ok(L.y>=L.margin-1e-6&&L.y+L.h<=L.height-L.margin+1e-6);if(L.cap)assert.ok(position==='top'?L.capY+L.cap<=L.y+1e-6:L.y+L.h<=L.capY+1e-6);}});

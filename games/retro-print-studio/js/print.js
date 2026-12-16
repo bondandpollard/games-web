@@ -2,26 +2,42 @@
 'use strict';
 (()=>{
  const E=PrintStudio,$=id=>document.getElementById(id),preview=$('preview'),source=$('source');
- const controls=['style','charset','columns','brightness','contrast','dither','invert','paper','ink','size','caption'];
- const defaults={style:'dots',charset:'classic',columns:'100',brightness:'0',contrast:'120',dither:true,invert:false,paper:'fanfold',ink:'#1b2021',size:'a4p',caption:''};
+ const controls=['style','charset','columns','brightness','contrast','dither','invert','paper','ink','size','caption','subtitle','caption-position','caption-font'];
+ const defaults={style:'dots',charset:'classic',columns:'100',brightness:'0',contrast:'120',dither:true,invert:false,paper:'fanfold',ink:'#1b2021',size:'a4p',caption:'',subtitle:'','caption-position':'bottom','caption-font':'bitmap'};
  let photo=null,lines=[],dimensions=null,objectURL=null,request=0,pending=0;
  function options(){return Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));}
  function status(s){$('status').textContent=s;}
  function downloads(enabled){$('save-png').disabled=$('save-text').disabled=!enabled;}
  function load(url,credit,owned=false){const token=++request,img=new Image();status('Loading image…');downloads(false);img.onload=()=>{if(token!==request){if(owned)URL.revokeObjectURL(url);return;}if(objectURL)URL.revokeObjectURL(objectURL);objectURL=owned?url:null;photo=img;source.src=url;$('credit').textContent=credit;update();};img.onerror=()=>{if(owned)URL.revokeObjectURL(url);if(token===request){status('Unable to open that image. Try JPEG or PNG.');downloads(!!photo);}};img.src=url;}
  function tile(c,opts,cache){if(cache.has(c))return cache.get(c);const canvas=document.createElement('canvas'),unit=8;canvas.width=E.CELL_W*unit;canvas.height=E.CELL_H*unit;const ctx=canvas.getContext('2d');ctx.fillStyle=opts.ink;for(let y=0;y<7;y++)for(let x=0;x<5;x++)if(E.glyphs[c][y]&(1<<(4-x))){if(opts.style==='dots'){ctx.beginPath();ctx.arc((x+.5)*unit,(y+1.5)*unit,.42*unit,0,2*Math.PI);ctx.fill();}else ctx.fillRect(x*unit,(y+1)*unit,unit,unit);}cache.set(c,canvas);return canvas;}
- function render(canvas,opts,full=false){const L=E.layout(dimensions.cols,dimensions.rows,opts),factor=full?1:Math.min(1,920/Math.max(L.width,L.height));canvas.width=Math.round(L.width*factor);canvas.height=Math.round(L.height*factor);const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/L.width,0,0,canvas.height/L.height,0,0);const {width,height,x,y,w,h,scale,side,caption,cap}=L;ctx.fillStyle=opts.paper==='white'?'#fff':opts.paper==='cream'?'#f4ecd8':'#f9faf1';ctx.fillRect(0,0,width,height);
+ function render(canvas,opts,full=false){const L=E.layout(dimensions.cols,dimensions.rows,opts),factor=full?1:Math.min(1,920/Math.max(L.width,L.height));canvas.width=Math.round(L.width*factor);canvas.height=Math.round(L.height*factor);const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/L.width,0,0,canvas.height/L.height,0,0);const {width,height,x,y,w,h,scale,side,caption,subtitle,cap,capY}=L;ctx.fillStyle=opts.paper==='white'?'#fff':opts.paper==='cream'?'#f4ecd8':'#f9faf1';ctx.fillRect(0,0,width,height);
   if(opts.paper==='fanfold'){const stripe=E.CELL_H*scale*3;ctx.fillStyle='#e5eddb';for(let pos=y;pos<y+h;pos+=stripe*2)ctx.fillRect(side,pos,width-2*side,Math.min(stripe,y+h-pos));ctx.strokeStyle='#b6bfb0';ctx.lineWidth=Math.max(1,width/1500);ctx.setLineDash([width*.004,width*.006]);for(const px of [side,width-side]){ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,height);ctx.stroke();}ctx.setLineDash([]);ctx.fillStyle='#c6ccbe';const pitch=width*.048,r=width*.012;for(let py=pitch/2;py<height;py+=pitch)for(const px of [side/2,width-side/2]){ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();}}
   const cache=new Map(),cw=E.CELL_W*scale,ch=E.CELL_H*scale;ctx.imageSmoothingEnabled=true;for(let row=0;row<lines.length;row++)for(let col=0;col<dimensions.cols;col++){const c=lines[row][col];if(c!==' ')ctx.drawImage(tile(c,opts,cache),x+col*cw,y+row*ch,cw,ch);}
-  if(caption){ctx.fillStyle=opts.ink;const text=caption.toUpperCase();let fs=Math.min(width*.027,cap*.55);ctx.font=`bold ${fs}px monospace`;const measure=ctx.measureText(text).width;if(measure>width*.8){fs*=width*.8/measure;ctx.font=`bold ${fs}px monospace`;}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,width/2,height-L.margin-cap/2);}
+  if(caption||subtitle){
+   const maxWidth=width-2*(L.margin+side),both=!!(caption&&subtitle);
+   const drawText=(value,cy,maxHeight)=>{
+    if(!value)return;ctx.fillStyle=opts.ink;
+    if(opts['caption-font']==='mono'){
+     let fs=maxHeight;ctx.font=`bold ${fs}px monospace`;const measured=ctx.measureText(value).width;
+     if(measured>maxWidth){fs*=maxWidth/measured;ctx.font=`bold ${fs}px monospace`;}
+     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,width/2,cy);return;
+    }
+    const text=E.bitmapText(value);if(!text)return;
+    const unit=Math.max(.1,Math.min(maxHeight/7,maxWidth/(text.length*6-1))),left=(width-(text.length*6-1)*unit)/2,top=cy-3.5*unit;
+    for(let i=0;i<text.length;i++)for(let gy=0;gy<7;gy++)for(let gx=0;gx<5;gx++)if(E.glyphs[text[i]][gy]&(1<<(4-gx)))ctx.fillRect(left+(i*6+gx)*unit,top+gy*unit,unit,unit);
+   };
+   if(both){drawText(caption,capY+cap*.32,cap*.43);drawText(subtitle,capY+cap*.76,cap*.24);}
+   else drawText(caption||subtitle,capY+cap/2,cap*.55);
+  }
  }
  function update(){if(!photo)return;const opts=options();for(const id of ['columns','brightness','contrast'])$(id+'-value').value=opts[id];dimensions=E.grid(photo.naturalWidth,photo.naturalHeight,opts.columns);const {cols,rows}=dimensions;const c=document.createElement('canvas');c.width=cols;c.height=rows;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='white';ctx.fillRect(0,0,cols,rows);ctx.imageSmoothingQuality='high';ctx.drawImage(photo,0,0,cols,rows);lines=E.convert(ctx.getImageData(0,0,cols,rows).data,cols,rows,opts);$('text-art').textContent=lines.join('\n');render(preview,opts);const size=E.SIZES[opts.size];$('info').textContent=`${cols} × ${rows} characters · ${size[0]} × ${size[1]} print pixels`;status('Ready to print. Adjust settings to refine your artwork.');downloads(true);}
  function schedule(){cancelAnimationFrame(pending);pending=requestAnimationFrame(update);}
  function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  $('photo').addEventListener('change',()=>{const f=$('photo').files[0];if(f){if(f.size>30*1024*1024){status('Choose an image smaller than 30 MB.');return;}load(URL.createObjectURL(f),f.name,true);}});
  $('example').addEventListener('click',()=>{$('photo').value='';load(PRINT_SAMPLE,'Example: NASA portrait of Eileen Collins.');});
- controls.forEach(id=>$(id).addEventListener('input',schedule));
- $('reset').addEventListener('click',()=>{for(const [id,value] of Object.entries(defaults)){if($(id).type==='checkbox')$(id).checked=value;else $(id).value=value;}update();});
+ controls.forEach(id=>$(id).addEventListener('input',()=>{if(Object.hasOwn(E.PRESETS.fanfold,id))$('preset').value='custom';schedule();}));
+ $('preset').addEventListener('change',()=>{const preset=E.PRESETS[$('preset').value];if(!preset)return;for(const [id,value] of Object.entries(preset)){if($(id).type==='checkbox')$(id).checked=value;else $(id).value=value;}schedule();});
+ $('reset').addEventListener('click',()=>{for(const [id,value] of Object.entries(defaults)){if($(id).type==='checkbox')$(id).checked=value;else $(id).value=value;}$('preset').value='custom';update();});
  $('save-text').addEventListener('click',()=>{if(photo){update();save(new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}),'retro-print-art.txt');}});
  $('save-png').addEventListener('click',async()=>{if(!photo)return;try{update();downloads(false);status('Rendering high-resolution print…');const c=document.createElement('canvas');render(c,options(),true);const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG export failed');const bytes=E.withDpi(new Uint8Array(await blob.arrayBuffer()));save(new Blob([bytes],{type:'image/png'}),'retro-print-art.png');status('Print exported at 300 dpi.');}catch(e){status('Export failed: '+e.message);}finally{downloads(!!photo);}});
  downloads(false);load(PRINT_SAMPLE,'Example: NASA portrait of Eileen Collins.');
