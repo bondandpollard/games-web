@@ -21,7 +21,23 @@ function textGlyphs(value){return Array.from(cleanText(value,14).toUpperCase().n
 function depthMap(w,h,options={}){
  dimensions(w,h);const o=settings(options),data=new Float32Array(w*h),cx=w*(.5+o.x/100),cy=h*(.5+o.y/100),r=Math.min(w,h)*o.size/200;
  if(o.shape==='flat')return data;
- const word=textGlyphs(o.text),unit=word.length?Math.min(r*2/7,w*.72*(o.size/65)/(word.length*6-1)):1,tw=(word.length*6-1)*unit;
+ // Bold bitmap text: thicken each inked cell by a quarter cell on all
+ // sides, with two-cell inter-letter spacing to preserve distinct letters.
+ // Draw directly into the depth map; all other shape geometry is unchanged.
+ if(o.shape==='text'){
+  const word=textGlyphs(o.text);if(!word.length)return data;
+  const bold=.25,advance=7,units=word.length*advance-2;
+  const unit=Math.min(r*2/(7+2*bold),w*Math.min(.86,.84*o.size/65)/(units+2*bold));
+  const x0=cx-units*unit/2,y0=cy-3.5*unit;
+  for(let i=0;i<word.length;i++)for(let gy=0;gy<7;gy++)for(let gx=0;gx<5;gx++)if(glyphs[word[i]][gy]&(1<<(4-gx))){
+   const left=Math.max(0,Math.ceil(x0+(i*advance+gx-bold)*unit-.5));
+   const right=Math.min(w,Math.ceil(x0+(i*advance+gx+1+bold)*unit-.5));
+   const top=Math.max(0,Math.ceil(y0+(gy-bold)*unit-.5));
+   const bottom=Math.min(h,Math.ceil(y0+(gy+1+bold)*unit-.5));
+   if(right>left)for(let py=top;py<bottom;py++)data.fill(.9,py*w+left,py*w+right);
+  }
+  return data;
+ }
  const top=[0,-.98,.45],left=[-.9,-.46,.55],front=[0,.08,1],right=[.9,-.46,.3],lb=[-.9,.55,.55],fb=[0,1,1],rb=[.9,.55,.3];
  for(let py=0;py<h;py++)for(let px=0;px<w;px++){
   const x=(px+.5-cx)/r,y=(py+.5-cy)/r,q=x*x+y*y;let z=0;
@@ -31,7 +47,6 @@ function depthMap(w,h,options={}){
    case 'cube':z=Math.max(quad(x,y,top,left,front,right),quad(x,y,left,lb,fb,front),quad(x,y,front,fb,rb,right));break;
    case 'pyramid':{const a=[0,-1,.72],b=[-.95,.5,.32],c=[0,1,1],d=[.95,.5,.32];z=Math.max(triangle(x,y,a,b,c),triangle(x,y,a,c,d));break;}
    case 'cylinder':{const xx=x/.76;if(Math.abs(xx)<=1){const bulge=.25*Math.sqrt(1-xx*xx),a=-.72,b=.72;if(y>=a-bulge&&y<=b+bulge)z=y<=a+bulge?.35+.3*(y-(a-bulge))/Math.max(.001,2*bulge):.35+.65*Math.sqrt(1-xx*xx);}break;}
-   case 'text':{const gx=Math.floor((px+.5-cx+tw/2)/unit),gy=Math.floor((py+.5-cy+3.5*unit)/unit),i=Math.floor(gx/6);if(gy>=0&&gy<7&&gx>=0&&gx%6<5&&i<word.length&&glyphs[word[i]][gy]&(1<<(4-gx%6)))z=.9;break;}
   }
   data[py*w+px]=clamp(z,0,1);
  }

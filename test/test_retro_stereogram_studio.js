@@ -27,3 +27,25 @@ for(const format of Object.keys(E.SIZES))test(`${format}: poster, guides and cap
 test('poster controls do not alter hidden depth map or stereogram',()=>{const w=240,h=120,m=E.depthMap(w,h,opts),p={...opts,format:'a3p',title:'Test',paper:'dark',guides:false};assert.deepEqual(m,E.depthMap(w,h,p));assert.deepEqual(E.generate(w,h,m,opts),E.generate(w,h,m,p));});
 test('PNG density metadata added and replaced',()=>{const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aK3cAAAAASUVORK5CYII=','base64');const a=E.withDpi(png),b=E.withDpi(a);assert.deepEqual(a,b);const v=Buffer.from(b),p=v.indexOf('pHYs');assert.ok(p>0);assert.equal(v.readUInt32BE(p+4),11811);assert.equal(v.readUInt32BE(p+8),11811);assert.equal(v[p+12],1);});
 test('invalid PNG rejected',()=>assert.throws(()=>E.withDpi(new Uint8Array(20))));
+
+test('bold text has thicker strokes with distinct inter-letter gaps',()=>{
+ const w=960,h=600,m=E.depthMap(w,h,{shape:'text',text:'II',size:85});
+ const row=m.subarray(300*w,301*w),runs=[];
+ for(let x=0;x<w;x++)if(row[x]>0){if(x===0||row[x-1]===0)runs.push([x,x]);else runs.at(-1)[1]=x;}
+ assert.equal(runs.length,2);for(const [a,b] of runs)assert.ok(b-a+1>=98);
+ assert.ok(runs[1][0]-runs[0][1]>100);
+});
+test('bold O retains an open centre and closed outer strokes',()=>{
+ const w=960,h=600,m=E.depthMap(w,h,{shape:'text',text:'O',size:85});
+ assert.equal(m[300*w+480],0);assert.ok(m[300*w+344]>.8);assert.ok(m[300*w+616]>.8);assert.ok(m[96*w+480]>.8);
+});
+test('text depth is clipped safely at extreme positions and long words',()=>{
+ for(const text of ['ABCDEFGHIJKLMN','HI','I',''])for(const x of [-20,20])for(const y of [-20,20]){
+  const m=E.depthMap(320,200,{shape:'text',text,size:85,x,y});assert.ok(m.every(z=>z===0||Math.abs(z-.9)<1e-6));assert.equal(m.some(z=>z>0),text.length>0);
+ }
+});
+test('easy text settings encode both near and background correspondences',()=>{
+ const w=960,h=600,o={shape:'text',text:'HI',size:85,spacing:90,depth:12,grain:2,palette:'mono',pattern:'dots'},m=E.depthMap(w,h,o),a=E.generate(w,h,m,o),y=300,row=m.subarray(y*w,(y+1)*w),links=E.rowLinks(row,o.spacing,o.depth);let near=0,far=0;
+ for(let r=0;r<w;r++)if(links[r]>=0){const l=links[r];assert.deepEqual(pixel(a,w,l,y),pixel(a,w,r,y));if(r-l===79)near++;if(r-l===90)far++;}
+ assert.ok(near>100);assert.ok(far>100);
+});

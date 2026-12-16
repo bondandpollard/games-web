@@ -19,6 +19,7 @@
 <h2>1. Hidden image</h2>
 <label for="shape">Hidden object</label><select id="shape"><option value="disc">Practice disc</option><option value="sphere" selected>Sphere</option><option value="cube">Cube</option><option value="pyramid">Pyramid</option><option value="cylinder">Cylinder</option><option value="text">Hidden text</option><option value="flat">No object (practice pattern)</option></select>
 <label id="text-label" for="text" hidden>Hidden word or phrase (14 characters)</label><input type="text" id="text" value="RETRO" maxlength="14" hidden>
+<div id="text-help" hidden><p class="muted">Short words (2–5 characters) are easiest to see. Try HI first. Bold letters and wider gaps help distinguish the shapes.</p><button type="button" id="easy-text">Easy text settings</button></div>
 <label for="size">Object size <output id="size-value"></output></label><input type="range" id="size" min="25" max="85" value="65">
 <label for="x">Horizontal position <output id="x-value"></output></label><input type="range" id="x" min="-20" max="20" value="0">
 <label for="y">Vertical position <output id="y-value"></output></label><input type="range" id="y" min="-20" max="20" value="0">
