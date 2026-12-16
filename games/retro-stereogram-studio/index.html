@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Create single-image 3D stereograms with hidden shapes and text, and export printable posters. Free, local browser application.">
+<meta name="theme-color" content="#101322"><title>Retro Stereogram Studio | Retro Arcade</title>
+<link rel="stylesheet" href="css/stereo.css">
+</head>
+<body><main class="shell">
+<header><a href="../../index.html">← Retro Arcade</a><p class="tag">RETRO ART STUDIO / 2026</p><h1>Retro <span>Stereogram Studio</span></h1><p>Hide three-dimensional shapes and words inside repeating patterns. No special glasses required.</p></header>
+<div class="layout">
+<section class="panel preview"><div class="preview-heading"><h2>Look beyond the pattern</h2><span id="info" aria-live="polite"></span></div>
+<div class="viewing"><div class="guides" id="guide-strip" aria-hidden="true"><span></span><span></span></div><canvas id="preview" width="960" height="600" aria-label="Single-image autostereogram"></canvas></div>
+<p id="status" role="status">Preparing stereogram…</p>
+<details open><summary>How to see the hidden image</summary><p>Look through the picture as if focusing on something behind it. Relax your eyes until two guide dots appear as three, then let the pattern come into focus without changing your gaze. The shape should appear to float in front of the patterned background.</p><p>Try the practice disc, a moderate depth, and random dots first. A larger screen or printed copy may help. Not everyone can fuse a stereogram; stop if your eyes feel uncomfortable.</p></details>
+<details id="reveal"><summary>Reveal the hidden depth map</summary><p class="muted">Brighter areas are nearer. This view is not included in the exported stereogram.</p><canvas id="depth-map" width="960" height="600" aria-label="Grayscale depth map of the hidden object"></canvas></details>
+</section>
+<aside class="panel">
+<h2>1. Hidden image</h2>
+<label for="shape">Hidden object</label><select id="shape"><option value="disc">Practice disc</option><option value="sphere" selected>Sphere</option><option value="cube">Cube</option><option value="pyramid">Pyramid</option><option value="cylinder">Cylinder</option><option value="text">Hidden text</option><option value="flat">No object (practice pattern)</option></select>
+<label id="text-label" for="text" hidden>Hidden word or phrase (14 characters)</label><input type="text" id="text" value="RETRO" maxlength="14" hidden>
+<label for="size">Object size <output id="size-value"></output></label><input type="range" id="size" min="25" max="85" value="65">
+<label for="x">Horizontal position <output id="x-value"></output></label><input type="range" id="x" min="-20" max="20" value="0">
+<label for="y">Vertical position <output id="y-value"></output></label><input type="range" id="y" min="-20" max="20" value="0">
+<h2>2. Pattern and depth</h2>
+<label for="pattern">Pattern</label><select id="pattern"><option value="dots">Random dots</option><option value="stripes">Textured stripes</option><option value="geometric">Geometric mosaic</option></select>
+<label for="palette">Palette</label><select id="palette"><option value="retro">Retro colours</option><option value="mono">Monochrome</option><option value="ocean">Ocean</option><option value="jewel">Jewel tones</option></select>
+<label for="depth">Depth strength <output id="depth-value"></output></label><input type="range" id="depth" min="0" max="40" value="24">
+<label for="spacing">Repeat spacing <output id="spacing-value"></output></label><input type="range" id="spacing" min="70" max="150" value="110">
+<label for="grain">Pattern grain <output id="grain-value"></output></label><input type="range" id="grain" min="1" max="5" value="2">
+<label for="seed">Pattern seed</label><div class="seed"><input type="number" id="seed" min="0" max="4294967295" step="1" value="1983"><button id="randomise">New pattern</button></div>
+<label class="check"><input type="checkbox" id="guides" checked> Alignment dots (preview and poster)</label>
+<p class="muted">The seed reproduces a pattern exactly. Smaller repeat spacing and moderate depth can make viewing easier.</p>
+<h2>3. Design the poster</h2>
+<label for="format">Print size</label><select id="format"><option value="a4l">A4 landscape</option><option value="a4p">A4 portrait</option><option value="a3l">A3 landscape</option><option value="a3p">A3 portrait</option><option value="square">30 × 30 cm square</option></select>
+<label for="paper">Paper</label><select id="paper"><option value="cream">Warm cream</option><option value="white">White</option><option value="dark">Midnight</option></select>
+<label for="title">Title (optional)</label><input id="title" maxlength="80" type="text" placeholder="YOUR TITLE">
+<label for="subtitle">Subtitle (optional)</label><input id="subtitle" maxlength="80" type="text" placeholder="DATE / CREDIT">
+<p class="muted" id="print-info"></p>
+<div class="poster-preview"><canvas id="poster" aria-label="Poster layout preview"></canvas></div>
+<p class="muted"><strong>Visiting from LinkedIn or X?</strong> If downloading does not work, open the studio in Chrome or your regular browser.</p>
+<div class="buttons"><button id="save-poster" class="primary">Save poster PNG</button><button id="save-image">Save image PNG</button><button id="reset">Reset settings</button></div>
+<div id="export-result" hidden><p id="export-status" role="status"></p><div class="buttons" id="export-actions" hidden><a id="download" class="export-link" download>Download PNG</a><button id="share" hidden>Share PNG</button><a id="open" class="export-link" target="_blank" rel="noopener">Open PNG</a></div><p class="muted" id="export-help" hidden>Links refer to the last prepared image. If automatic download is blocked, tap Download PNG, Open PNG or Share PNG (where supported).</p></div>
+<p class="muted">Poster PNGs contain 300-dpi metadata. Image PNGs contain the original 960 × 600 stereogram without decoration. Everything runs locally.</p>
+</aside></div><footer>Original browser application · No AI or external services · Bond &amp; Pollard Ltd, 2026</footer></main>
+<script src="js/stereo-engine.js"></script><script src="js/stereo.js"></script></body></html>
