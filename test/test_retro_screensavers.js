@@ -1,0 +1,18 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-screensavers/js/screensaver-engine.js');
+test('seeded randomness repeats',()=>{const a=E.random(42),b=E.random(42);assert.deepEqual(Array.from({length:50},a),Array.from({length:50},b));});
+test('different seeds vary',()=>assert.notEqual(E.random(1)(),E.random(2)()));
+test('star count and initial depth range',()=>{const f=E.create(320);assert.equal(f.stars.length,320);assert.ok(f.stars.every(s=>s.z>=E.NEAR&&s.z<=E.FAR));});
+test('invalid star counts rejected',()=>{for(const n of [0,1.1,2001,NaN])assert.throws(()=>E.create(n));});
+test('camera axis projects to centre',()=>assert.deepEqual(E.project({x:0,y:0,z:.5},800,400),{x:400,y:200}));
+test('nearer star projects farther from centre',()=>{const a=E.project({x:.1,y:0,z:1},800,400),b=E.project({x:.1,y:0,z:.5},800,400);assert.equal(b.x-400,2*(a.x-400));});
+test('positive advance reduces depth',()=>{const f=E.create(1);f.stars[0]={x:0,y:0,z:.9};E.advance(f,.5,1,800,400);assert.ok(Math.abs(f.stars[0].z-.79)<1e-9);});
+test('zero speed preserves visible star',()=>{const f=E.create(1);f.stars[0]={x:0,y:0,z:.9};E.advance(f,.5,0,800,400);assert.equal(f.stars[0].z,.9);});
+test('near plane respawns at far plane',()=>{const f=E.create(1);f.stars[0]={x:0,y:0,z:.13};E.advance(f,.5,1,800,400);assert.equal(f.stars[0].z,E.FAR);});
+test('off-screen star respawns',()=>{const f=E.create(1);f.stars[0]={x:9,y:0,z:.5};E.advance(f,.1,1,800,400);assert.equal(f.stars[0].z,E.FAR);});
+test('visible trajectory moves radially outwards',()=>{const f=E.create(1);f.stars[0]={x:.1,y:0,z:.8};const [s]=E.advance(f,.1,1,800,400);assert.ok(s.to.x>s.from.x);assert.equal(s.to.y,s.from.y);});
+test('invalid time and speed rejected',()=>{const f=E.create(1);for(const args of [[-1,1],[1,-1],[NaN,1]])assert.throws(()=>E.advance(f,...args,800,400));});
+test('pose stays within drift and scale bounds',()=>{for(let i=0;i<1000;i++){const p=E.pose(i*.1);assert.ok(Math.abs(p.x)<=.18&&Math.abs(p.y)<=.18&&p.scale>=.72-1e-9&&p.scale<=1);}});
+test('rotation completes a full revolution in eight seconds',()=>assert.equal(E.pose(8).ry,0));
+test('rotation speed scales time',()=>assert.deepEqual(E.pose(2,2),E.pose(4))); 
+test('message length bounded and blank message uses fallback',()=>{assert.equal(E.normaliseText('  '),'RETRO ARCADE');assert.equal(E.normaliseText('A'.repeat(50)).length,32);assert.equal(E.normaliseText('A\nB'),'A B');});
