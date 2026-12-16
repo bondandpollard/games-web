@@ -16,3 +16,12 @@ test('pose stays within drift and scale bounds',()=>{for(let i=0;i<1000;i++){con
 test('rotation completes a full revolution in eight seconds',()=>assert.equal(E.pose(8).ry,0));
 test('rotation speed scales time',()=>assert.deepEqual(E.pose(2,2),E.pose(4))); 
 test('message length bounded and blank message uses fallback',()=>{assert.equal(E.normaliseText('  '),'RETRO ARCADE');assert.equal(E.normaliseText('A'.repeat(50)).length,32);assert.equal(E.normaliseText('A\nB'),'A B');});
+
+test('surprise is hidden initially with a bounded random wait',()=>{for(let seed=0;seed<100;seed++){const s=E.createInvader(seed);assert.equal(E.invaderPose(s),null);assert.ok(s.wait>=25&&s.wait<70);}});
+test('surprise appears exactly at wait threshold',()=>{const s=E.createInvader(42),wait=s.wait;assert.equal(E.advanceInvader(s,wait-1),null);const p=E.advanceInvader(s,1);assert.ok(p);assert.ok(p.x<0||p.x>1);});
+test('flight crosses the screen and stays vertically bounded',()=>{const s=E.createInvader(42);const a=E.advanceInvader(s,s.wait);assert.ok(s.flight.duration>=8&&s.flight.duration<12);const b=E.advanceInvader(s,s.flight.duration/2);assert.ok(Math.abs(b.x-.5)<1e-9);assert.ok(b.y>=.2&&b.y<=.8);assert.notEqual(a.x,b.x);});
+test('flight ends and starts a fresh bounded wait',()=>{const s=E.createInvader(42);E.advanceInvader(s,s.wait);assert.equal(E.advanceInvader(s,s.flight.duration),null);assert.ok(s.wait>=25&&s.wait<70);});
+test('surprise timing is independent of timestep partition',()=>{const a=E.createInvader(42),b=E.createInvader(42);E.advanceInvader(a,300);for(let i=0;i<1200;i++)E.advanceInvader(b,.25);assert.equal(!!a.flight,!!b.flight);assert.ok(Math.abs(a.wait-b.wait)<1e-8);if(a.flight){assert.equal(a.flight.direction,b.flight.direction);assert.ok(Math.abs(a.flight.elapsed-b.flight.elapsed)<1e-8);}});
+test('zero elapsed time freezes surprise',()=>{const s=E.createInvader(42);E.advanceInvader(s,s.wait+2);const p=E.invaderPose(s);assert.deepEqual(E.advanceInvader(s,0),p);});
+test('surprise invalid time rejected',()=>{for(const t of [-1,Infinity,NaN])assert.throws(()=>E.advanceInvader(E.createInvader(),t));});
+test('both alien poses are distinct valid pixel-art frames',()=>{assert.equal(E.INVADER_FRAMES.length,2);for(const f of E.INVADER_FRAMES){assert.equal(f.length,8);assert.ok(f.every(row=>/^[.#]{11}$/.test(row)));}assert.notDeepEqual(...E.INVADER_FRAMES);});
