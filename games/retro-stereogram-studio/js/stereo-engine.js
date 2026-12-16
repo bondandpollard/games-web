@@ -19,19 +19,20 @@ function dimensions(w,h){if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1
 function triangle(x,y,a,b,c){const d=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/d,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/d,t=1-u-v;return u>=0&&v>=0&&t>=0?u*a[2]+v*b[2]+t*c[2]:0;}
 function quad(x,y,a,b,c,d){return Math.max(triangle(x,y,a,b,c),triangle(x,y,a,c,d));}
 function textGlyphs(value){return Array.from(cleanText(value,14).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),c=>Object.hasOwn(glyphs,c)?c:'?').join('');}
-function capsuleDepth(dx,dy,halfBody,halfHeight,depth){
- const ax=Math.abs(dx), ay=Math.abs(dy); let z=0;
- if(ax<=halfBody && ay<=halfHeight){
-  const edgeBlend=Math.max(0,1-Math.pow(ay/Math.max(halfHeight,.001),2));
-  z=depth*(0.84+0.16*edgeBlend);
- }else{
-  const cx=Math.max(0,ax-halfBody), cy=ay;
-  if(cx*cx+cy*cy<=halfHeight*halfHeight){
-   const radial=Math.sqrt(cx*cx+cy*cy)/Math.max(halfHeight,.001);
-   z=depth*(0.86+0.14*(1-radial));
-  }
- }
- return z;
+// Reserve a border for background correspondences and fit the whole capsule.
+// The flat face gives the letters a consistent, distinct disparity level.
+function lozengeLayout(w,h,o,cx,cy,units,bold){
+ const ratio=o.size/85;
+ const marginX=Math.min(w*.13,Math.max(w*.045,o.spacing*.6));
+ const marginY=h*.035;
+ const halfWidth=Math.max(.1,Math.min(w*.45*ratio,cx-marginX,w-cx-marginX));
+ const halfHeight=Math.max(.1,Math.min(h*.45*ratio,cy-marginY,h-cy-marginY,halfWidth));
+ const halfBody=halfWidth-halfHeight;
+ // Fit the entire bold text rectangle inside the curved ends, not just its centre.
+ const innerH=halfHeight*.80, innerW=(halfBody+Math.sqrt(halfHeight*halfHeight-innerH*innerH))*.96;
+ const uy=Math.min(2*innerH/(7+2*bold),2*innerW/(units+2*bold)*1.6);
+ const ux=Math.min(uy,2*innerW/(units+2*bold));
+ return {halfWidth,halfHeight,halfBody,ux,uy};
 }
 function depthMap(w,h,options={}){
  dimensions(w,h);const o=settings(options),data=new Float32Array(w*h),cx=w*(.5+o.x/100),cy=h*(.5+o.y/100),r=Math.min(w,h)*o.size/200;
@@ -40,28 +41,31 @@ function depthMap(w,h,options={}){
   const word=textGlyphs(o.text);if(!word.length)return data;
   const bold=.25,advance=7,units=word.length*advance-2;
   const unit=Math.min(r*2/(7+2*bold),w*Math.min(.86,.84*o.size/65)/(units+2*bold));
-  const textWidth=units*unit, textHeight=7*unit;
-  const x0=cx-textWidth/2,y0=cy-textHeight/2;
-  if(o.carrier==='lozenge'){
-   const padX=1.8*unit,padY=1.2*unit;
-   const totalWidth=textWidth+2*padX,totalHeight=textHeight+2*padY;
-   const halfHeight=totalHeight/2, halfBody=Math.max(0,totalWidth/2-halfHeight);
-   const left=Math.max(0,Math.floor(cx-(halfBody+halfHeight)-2));
-   const right=Math.min(w,Math.ceil(cx+(halfBody+halfHeight)+2));
-   const top=Math.max(0,Math.floor(cy-halfHeight-2));
-   const bottom=Math.min(h,Math.ceil(cy+halfHeight+2));
+  const carrier=o.carrier==='lozenge';
+  const L=carrier?lozengeLayout(w,h,o,cx,cy,units,bold):null;
+  const ux=carrier?L.ux:unit,uy=carrier?L.uy:unit;
+  const x0=cx-units*ux/2,y0=cy-3.5*uy;
+  if(carrier){
+   const left=Math.max(0,Math.floor(cx-L.halfWidth)),right=Math.min(w,Math.ceil(cx+L.halfWidth));
+   const top=Math.max(0,Math.floor(cy-L.halfHeight)),bottom=Math.min(h,Math.ceil(cy+L.halfHeight));
+   // A flat raised plaque with semicircular ends; no varying surface depth
+   // competing with the letters. Recessed text uses a higher carrier plane.
+   const plane=o.relief==='recessed'?.78:.46;
    for(let py=top;py<bottom;py++)for(let px=left;px<right;px++){
-    const z=capsuleDepth(px+.5-cx,py+.5-cy,halfBody,halfHeight,.58);
-    if(z>0)data[py*w+px]=z;
+    const dx=Math.max(0,Math.abs(px+.5-cx)-L.halfBody),dy=py+.5-cy;
+    if(dx*dx+dy*dy<=L.halfHeight*L.halfHeight)data[py*w+px]=plane;
    }
   }
-  const letterDepth=o.carrier==='lozenge'?(o.relief==='recessed'?.28:.9):.9;
+  const letterDepth=carrier?(o.relief==='recessed'?.16:1):.9;
   for(let i=0;i<word.length;i++)for(let gy=0;gy<7;gy++)for(let gx=0;gx<5;gx++)if(glyphs[word[i]][gy]&(1<<(4-gx))){
-   const left=Math.max(0,Math.ceil(x0+(i*advance+gx-bold)*unit-.5));
-   const right=Math.min(w,Math.ceil(x0+(i*advance+gx+1+bold)*unit-.5));
-   const top=Math.max(0,Math.ceil(y0+(gy-bold)*unit-.5));
-   const bottom=Math.min(h,Math.ceil(y0+(gy+1+bold)*unit-.5));
-   if(right>left)for(let py=top;py<bottom;py++)data.fill(letterDepth,py*w+left,py*w+right);
+   const left=Math.max(0,Math.ceil(x0+(i*advance+gx-bold)*ux-.5));
+   const right=Math.min(w,Math.ceil(x0+(i*advance+gx+1+bold)*ux-.5));
+   const top=Math.max(0,Math.ceil(y0+(gy-bold)*uy-.5));
+   const bottom=Math.min(h,Math.ceil(y0+(gy+1+bold)*uy-.5));
+   if(right>left)for(let py=top;py<bottom;py++){
+    if(carrier){for(let px=left;px<right;px++)if(data[py*w+px]>0)data[py*w+px]=letterDepth;}
+    else data.fill(letterDepth,py*w+left,py*w+right);
+   }
   }
   return data;
  }

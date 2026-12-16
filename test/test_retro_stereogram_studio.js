@@ -49,18 +49,32 @@ test('easy text settings encode both near and background correspondences',()=>{
  for(let r=0;r<w;r++)if(links[r]>=0){const l=links[r];assert.deepEqual(pixel(a,w,l,y),pixel(a,w,r,y));if(r-l===79)near++;if(r-l===90)far++;}
  assert.ok(near>100);assert.ok(far>100);
 });
-test('lozenge carrier adds an intermediate depth region',()=>{
- const w=960,h=600,m=E.depthMap(w,h,{shape:'text',text:'HI',size:85,carrier:'lozenge',relief:'raised'});
- let mid=0,high=0;for(const z of m){if(z>.45&&z<.8)mid++;if(z>.85)high++;}
- assert.ok(mid>10000);assert.ok(high>5000);
+test('raised lozenge has three distinct depth planes',()=>{
+ const m=E.depthMap(960,600,{shape:'text',text:'HI',size:85,carrier:'lozenge',relief:'raised'});
+ let mid=0,high=0;for(const z of m){if(Math.abs(z-.46)<1e-6)mid++;if(z===1)high++;}
+ assert.ok(mid>10000&&high>5000&&m.some(z=>z===0));
 });
-test('recessed letters remain behind the lozenge surface',()=>{
- const w=960,h=600,m=E.depthMap(w,h,{shape:'text',text:'HI',size:85,carrier:'lozenge',relief:'recessed'});
- let recessed=0,carrier=0;for(const z of m){if(z>.2&&z<.4)recessed++;if(z>.45&&z<.8)carrier++;}
- assert.ok(recessed>5000);assert.ok(carrier>10000);
+test('recessed letters remain behind the lozenge surface and ahead of background',()=>{
+ const m=E.depthMap(960,600,{shape:'text',text:'HI',size:85,carrier:'lozenge',relief:'recessed'});
+ let recessed=0,carrier=0;for(const z of m){if(Math.abs(z-.16)<1e-6)recessed++;if(Math.abs(z-.78)<1e-6)carrier++;}
+ assert.ok(recessed>5000&&carrier>10000&&m.some(z=>z===0));
 });
-test('lozenge easy text produces both letter and carrier correspondences',()=>{
- const w=960,h=600,o={shape:'text',text:'HI',carrier:'lozenge',relief:'raised',size:85,spacing:90,depth:12,grain:2,palette:'mono',pattern:'dots'},m=E.depthMap(w,h,o),a=E.generate(w,h,m,o),y=300,row=m.subarray(y*w,(y+1)*w),links=E.rowLinks(row,o.spacing,o.depth);let near=0,mid=0;
- for(let r=0;r<w;r++)if(links[r]>=0){const l=links[r],gap=r-l;assert.deepEqual(pixel(a,w,l,y),pixel(a,w,r,y));if(gap===79)near++;else if(gap===83||gap===84)mid++;}
- assert.ok(near>50);assert.ok(mid>50);
+test('easy raised lozenge encodes all three disparities with equal corresponding pixels',()=>{
+ const w=960,h=600,o={shape:'text',text:'HI',carrier:'lozenge',relief:'raised',size:85,spacing:100,depth:28,grain:2,palette:'mono',pattern:'dots'},m=E.depthMap(w,h,o),a=E.generate(w,h,m,o),counts=new Map();
+ for(let y=0;y<h;y+=5){const links=E.rowLinks(m.subarray(y*w,(y+1)*w),o.spacing,o.depth);for(let r=0;r<w;r++)if(links[r]>=0){const l=links[r],gap=r-l;assert.deepEqual(pixel(a,w,l,y),pixel(a,w,r,y));counts.set(gap,(counts.get(gap)||0)+1);}}
+ for(const z of [0,.46,1])assert.ok(counts.get(E.separation(z,100,28))>100);
 });
+test('lozenge and letters fit within the image with background margins at extreme positions',()=>{
+ const w=320,h=200;for(const text of ['H','HI','IAN','ABCDEFGHIJKLMN'])for(const x of [-20,0,20])for(const y of [-20,0,20]){
+ const m=E.depthMap(w,h,{shape:'text',carrier:'lozenge',text,size:85,x,y});assert.ok(m.some(z=>z===1));
+ for(let i=0;i<w;i++){assert.equal(m[i],0);assert.equal(m[(h-1)*w+i],0);}for(let i=0;i<h;i++){assert.equal(m[i*w],0);assert.equal(m[i*w+w-1],0);}
+ for(let i=0;i<m.length;i++)if(m[i]===1){assert.ok(m[i-1]>0&&m[i+1]>0&&m[i-w]>0&&m[i+w]>0);}
+ }
+});
+test('single large letter and two-letter word occupy a substantial vertical area',()=>{
+ const w=960,h=600;for(const text of ['H','HI']){const m=E.depthMap(w,h,{shape:'text',text,carrier:'lozenge',size:85});let lo=h,hi=0;for(let y=0;y<h;y++)if(m.subarray(y*w,(y+1)*w).some(z=>z===1)){lo=Math.min(lo,y);hi=Math.max(hi,y);}assert.ok(hi-lo+1>=h*.55);}
+});
+test('raised and recessed letters have exactly the same outline',()=>{
+ const o={shape:'text',text:'HI',carrier:'lozenge',size:85},a=E.depthMap(320,200,o),b=E.depthMap(320,200,{...o,relief:'recessed'});for(let i=0;i<a.length;i++){assert.equal(a[i]===1,Math.abs(b[i]-.16)<1e-6);assert.equal(a[i]===0,b[i]===0);}
+});
+test('carrier and relief settings do not alter other shapes',()=>{for(const shape of ['sphere','disc','cube','pyramid','cylinder','flat'])assert.deepEqual(E.depthMap(240,150,{shape}),E.depthMap(240,150,{shape,carrier:'lozenge',relief:'recessed'}));});
