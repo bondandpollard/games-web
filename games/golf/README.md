@@ -1,10 +1,10 @@
-# Retro Golf
+# Golf
 
 An independently developed browser tribute to an Acorn Electron magazine type-in golf game preserved by Ian Bond. The recovered listing shows his name on the title screen, but the magazine and original programmer have not been identified. No original listing, character definitions or magazine artwork are included. Original author attribution will be added if identified.
 
 ## Play
 
-Open `index.html` in a modern browser, or select Retro Golf from the arcade menu. No installation or dependencies. Choose 1–5 players, then play 18 randomly generated holes in turn. Fewest strokes wins.
+Open `index.html` in a modern browser, or select Golf from the arcade menu. No installation or dependencies. Choose 1–5 players, then play 18 randomly generated holes in turn. Fewest strokes wins.
 
 Choose direction 1–8 (north-west, north, north-east, west, east, south-west, south, south-east) and distance 1–1000. Press Hit ball or Enter in the distance field. The aim guide shows the nominal landing point; turn it off for a more traditional challenge. Coordinates are in original-style logical screen units (X increases right, Y increases up). A straight shot travels twice the entered distance in logical units; diagonal components are two-thirds of that distance, rounded down. No real-world yards/metres are implied.
 

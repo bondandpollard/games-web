@@ -1,4 +1,4 @@
-# Retro Dodgems
+# Dodgems
 
 An independent browser tribute to **DODGEMS**, Acorn Electron Introductory Cassette, credited to **J.G. and T.D.** in the recovered listing `dodgems.bas` (lines 10–30). Full author names and the precise release date have not been established. Original software retains its copyright; the modern code, artwork and audio are independent.
 

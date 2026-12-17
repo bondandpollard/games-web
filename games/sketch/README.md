@@ -1,4 +1,4 @@
-# Retro Sketch
+# Sketch
 
 Independent browser implementation inspired by **SKETCH**, Acorn Electron Introductory Cassette, by **T.D.** Recovered listing: `sketch.bas` (lines 10–30). Original source is not redistributed here.
 

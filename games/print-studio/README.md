@@ -1,4 +1,4 @@
-# Retro Print Studio
+# Print Studio
 
 Original 2026 browser application by Ian Bond / Bond & Pollard Ltd, inspired by the character portraits printed on line printers and dot-matrix printers in the early home-computer era. This is not an Acorn cassette restoration.
 
@@ -22,7 +22,7 @@ Select **Save print PNG** to prepare the full-resolution image and request a dow
 
 ## Algorithm
 
-The browser resamples the photo to a rectangular character grid, accounting for the 6 × 9 bitmap cell aspect ratio. Alpha is composited onto white. Weighted RGB luminance is adjusted for contrast and brightness, then matched to the number of inked pixels in a built-in 5 × 7 character alphabet. Error diffusion is optional. Dot-matrix mode renders individual simulated pin marks; solid mode renders bitmap glyphs. Fanfold paper has green bands, dashed perforations and simulated tractor holes. The preview and print use the same layout and character data. The text export is independent of the decorative paper and caption. The original bitmap alphabet and PNG density helper are reused from Retro Patterns, copied locally to keep the app self-contained.
+The browser resamples the photo to a rectangular character grid, accounting for the 6 × 9 bitmap cell aspect ratio. Alpha is composited onto white. Weighted RGB luminance is adjusted for contrast and brightness, then matched to the number of inked pixels in a built-in 5 × 7 character alphabet. Error diffusion is optional. Dot-matrix mode renders individual simulated pin marks; solid mode renders bitmap glyphs. Fanfold paper has green bands, dashed perforations and simulated tractor holes. The preview and print use the same layout and character data. The text export is independent of the decorative paper and caption. The original bitmap alphabet and PNG density helper are reused from Patterns, copied locally to keep the app self-contained.
 
 A4/A3 portrait and landscape and 30 cm square PNGs include a 300 dpi pHYs chunk. Physical printer margins and driver scaling may affect the final printed size. The printer effect is a visual simulation, not an emulation of a specific printer. Character density is relative to the chosen alphabet, so the darkest areas may not be solid black.
 

@@ -1,4 +1,4 @@
-# Retro Bug Zap
+# Bug Zap
 
 Independent browser tribute to **BUGZAP**, by **J.M. and B.B.**, from the Acorn Electron Introductory Cassette (recovered listing `bugzap.bas`). Not an official Acorn release. New JavaScript, pixel artwork and synthesized audio; the original program is not included.
 

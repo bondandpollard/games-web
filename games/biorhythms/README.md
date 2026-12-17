@@ -1,4 +1,4 @@
-# Retro Biorhythms
+# Biorhythms
 
 An independent browser recreation of **BIORHYTHMS**, written by T.D. for the Acorn Electron Introductory Cassette. Recovered BASIC filename: `biorythms.bas` (as supplied). Original graphics mode: MODE 2; date-entry screens use MODE 4.
 

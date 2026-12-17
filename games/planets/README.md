@@ -1,4 +1,4 @@
-# Retro Planets
+# Planets
 
 Independent browser tribute to **PLANETS**, Acorn Electron Introductory Cassette, credited to T.D. in the recovered `planets.bas` listing. Copyright (c) 2026 Bond & Pollard Ltd for the new implementation; original material retains its rights.
 

@@ -1,4 +1,4 @@
-# Retro Screensavers
+# Screensavers
 
 An original 2026 browser tribute to classic PC screensavers, by Ian Bond / Bond & Pollard Ltd. No original Microsoft code, assets or operating-system integration are used.
 

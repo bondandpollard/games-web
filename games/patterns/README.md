@@ -1,4 +1,4 @@
-# Retro Patterns
+# Patterns
 
 An independent browser tribute to **PATTERNS**, by **T.D.**, on the Acorn Electron Introductory Cassette. Recovered BASIC listing: `intro-patterns.bas`. This is not an official release and does not include the original program or ROM.
 

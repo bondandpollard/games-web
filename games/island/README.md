@@ -1,4 +1,4 @@
-# Retro Island
+# Island
 
 A browser tribute to ISLAND from the 1983 Acorn Electron Introductory Cassette (original BASIC REM credits J.C. and T.D.). The island, palms and sea are newly drawn procedural pixel artwork. No original Acorn bitmap, BASIC, machine-code bytes or cassette file is distributed here.
 

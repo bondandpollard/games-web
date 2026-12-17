@@ -1,4 +1,4 @@
-# Retro Piano
+# Piano
 
 ## Original program provenance
 

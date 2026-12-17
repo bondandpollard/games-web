@@ -1,4 +1,4 @@
-# Retro Gomoku
+# Gomoku
 
 Independent browser implementation inspired by **GOMOKU**, Acorn Electron Introductory Cassette, by **J.C. and L.H.** Recovered source: `gomoku.bas` (original listing, lines 10–30). The third-party listing is not redistributed here.
 
