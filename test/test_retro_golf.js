@@ -1,4 +1,4 @@
-const test=require('node:test');const assert=require('node:assert/strict');const E=require('../games/retro-golf/js/golf-engine.js');
+const test=require('node:test');const assert=require('node:assert/strict');const E=require('../games/golf/js/golf-engine.js');
 const round=(n=1,h=1)=>E.newRound(n,E.seeded(1985),h);
 const flat=s=>{s.course.tiles.fill(E.T.fairway);return s;};
 function setTile(s,x,y,t){s.course.tiles[Math.floor((E.TOP-1-y)/4)*E.WIDTH+Math.floor(x/4)]=t;}

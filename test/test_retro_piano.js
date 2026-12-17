@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-piano/js/piano-engine.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/piano/js/piano-engine.js');
 test('17 original keys',()=>assert.equal(E.keys.length,17));
 test('C key is middle C',()=>assert.equal(E.midi(E.keyIndex('C')),60));
 test('A440',()=>assert.equal(E.frequency(69),440));

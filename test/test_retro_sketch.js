@@ -1,4 +1,4 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const E=require('../games/retro-sketch/js/sketch-engine.js');
+const {test}=require('node:test');const assert=require('node:assert/strict');const E=require('../games/sketch/js/sketch-engine.js');
 const at=(s,x,y)=>s.pixels[y*E.WIDTH+x];const blank=()=>E.create();
 test('original geometry and initial cursor',()=>{const s=blank();assert.deepEqual([E.WIDTH,E.HEIGHT,s.x,s.y,s.colour,s.mode],[158,212,74,110,8,'draw']);assert.equal(s.pixels.length,158*212);assert.ok(s.pixels.every(x=>x===0));});
 test('eight original RGB colours',()=>assert.deepEqual(E.PALETTE,['#000000','#ff0000','#00ff00','#ffff00','#0000ff','#ff00ff','#00ffff','#ffffff']));

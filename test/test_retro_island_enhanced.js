@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-island/js/island-enhanced.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/island/js/island-enhanced.js');
 const at=(time,mode='auto',day='day')=>({time,mode,day});
 test('enhanced dimensions match classic display aspect',()=>{assert.equal(E.WIDTH/E.HEIGHT,1.25);assert.equal(E.WIDTH,800);assert.equal(E.HEIGHT,640);});
 test('initial state is calm daylight',()=>{const s=E.create();assert.equal(E.sea(s),'calm');assert.equal(s.day,'day');assert.equal(E.swell(s),0);});

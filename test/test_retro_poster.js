@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../games/retro-patterns/js/poster-engine.js');
+const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../games/patterns/js/poster-engine.js');
 test('A4 300 dpi dimensions',()=>assert.deepEqual(P.SIZES.a4p,[2480,3508]));
 test('landscape reverses portrait',()=>{for(const k of ['a4','a3'])assert.deepEqual(P.SIZES[k+'l'],P.SIZES[k+'p'].slice().reverse());});
 test('square is 30 cm at 300 dpi',()=>assert.deepEqual(P.SIZES.square,[3543,3543]));

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const E=require('../games/retro-space-odyssey/js/odyssey-engine.js');
+const E=require('../games/space-odyssey/js/odyssey-engine.js');
 const scene=E.createScene();
 test('MODE 2 dimensions and 16 logical colours',()=>{assert.equal(E.WIDTH,160);assert.equal(E.HEIGHT,256);assert.equal(scene.length,40960);assert.ok(scene.every(x=>x>=0&&x<16));assert.equal(new Set(scene).size,16);});
 test('default scene is deterministic',()=>assert.deepEqual(scene,E.createScene()));

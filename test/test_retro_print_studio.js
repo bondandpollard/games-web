@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-print-studio/js/print-engine.js');
+const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/print-studio/js/print-engine.js');
 const pixels=(...v)=>Uint8ClampedArray.from(v.flatMap(x=>[x,x,x,255]));
 const options={contrast:100,brightness:0};
 test('square source accounts for tall character cells',()=>assert.deepEqual(E.grid(512,512,100),{cols:100,rows:67}));

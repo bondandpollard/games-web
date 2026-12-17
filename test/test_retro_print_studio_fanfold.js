@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-print-studio/js/print-engine.js');
+const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/print-studio/js/print-engine.js');
 
 test('paper selection maps to single-line and three-line ruling',()=>{
  assert.equal(E.fanfoldRows('fanfold'),1);

@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-turtle/js/turtle-engine.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/turtle/js/turtle-engine.js');
 function run(code){const s=E.initial();E.execute(s,code);return s;}
 test('initial world',()=>{const s=E.initial();assert.equal(s.cells.length,600);assert.ok(s.cells.every(c=>c===' '));assert.deepEqual([s.x,s.y,s.dir,s.pen,s.paint],[1,1,0,true,'*']);});
 test('forward paints departure not destination',()=>{const s=run('FD 3');assert.equal(s.y,4);assert.equal(E.get(s,1,3),'*');assert.equal(E.get(s,1,4),' ');});

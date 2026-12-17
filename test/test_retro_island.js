@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-island/js/island-engine.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/island/js/island-engine.js');
 test('MODE 2 dimensions and logical colours',()=>{const p=E.createScene();assert.equal(p.length,160*256);assert.ok(p.every(v=>v>=0&&v<=15));for(let c=8;c<=15;c++)assert.ok(p.includes(c));});
 test('scene generation is deterministic and independent',()=>{const a=E.createScene(),b=E.createScene();assert.deepEqual(a,b);a[0]=1;assert.equal(b[0],6);});
 test('sky, sea and original artwork occupy expected regions',()=>{const p=E.createScene();assert.equal(p[0],6);assert.ok(p.subarray(100*160).includes(1));assert.ok(p.subarray(140*160).includes(3));assert.ok(p.subarray(220*160).some(v=>v>=8));});

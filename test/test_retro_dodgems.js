@@ -1,4 +1,4 @@
-const {test}=require('node:test');const a=require('node:assert/strict');const E=require('../games/retro-dodgems/js/dodgems-engine.js');
+const {test}=require('node:test');const a=require('node:assert/strict');const E=require('../games/dodgems/js/dodgems-engine.js');
 const round=()=>E.start(E.newRound());
 test('five lanes, twenty roads, 160 dots',()=>{let g=E.newRound();a.equal(E.LANES,5);a.equal(E.roadsRemaining(g),20);a.equal(g.remaining,160);});
 test('all dot indices distinct',()=>{let all=[];for(let l=0;l<5;l++)for(let s=0;s<4;s++)for(let i=0;i<8;i++)all.push(E.dotIndex(l,s,i));a.equal(new Set(all).size,160);});

@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),G=require('../games/retro-gomoku/js/gomoku-engine');
+const test=require('node:test'),assert=require('node:assert/strict'),G=require('../games/gomoku/js/gomoku-engine');
 const {HUMAN:H,COMPUTER:C,EMPTY:E,index:I}=G;
 const blank=()=>G.create(()=>.5);
 function put(s,x,y,w){s.board[I(x,y)]=w;}

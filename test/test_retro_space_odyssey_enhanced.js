@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const E=require('../games/retro-space-odyssey/js/odyssey-enhanced.js');
+const E=require('../games/space-odyssey/js/odyssey-enhanced.js');
 const w={...E.worlds[2],r:30};const m=E.mesh(w),t=E.texture(w);
 test('enhanced screen has classic display proportions',()=>assert.equal(E.WIDTH/E.HEIGHT,5/4));
 test('four original procedural worlds',()=>{assert.equal(E.worlds.length,4);assert.equal(new Set(E.worlds.map(w=>w.seed)).size,4);});

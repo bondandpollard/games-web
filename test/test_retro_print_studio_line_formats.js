@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-print-studio/js/print-engine.js');
+const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/print-studio/js/print-engine.js');
 const sizes=['line80','line132'];
 for(const size of sizes){
  const f=E.LINE_FORMATS[size];

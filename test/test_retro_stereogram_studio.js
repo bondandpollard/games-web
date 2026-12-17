@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const E=require('../games/retro-stereogram-studio/js/stereo-engine.js');
+const E=require('../games/stereogram-studio/js/stereo-engine.js');
 const opts={spacing:70,depth:20,grain:1,seed:42};
 const pixel=(a,w,x,y)=>Array.from(a.subarray((y*w+x)*4,(y*w+x)*4+4));
 test('defaults and bounds',()=>{const o=E.settings({spacing:1000,depth:-5,size:1,grain:9,x:100,seed:-2});assert.equal(o.spacing,150);assert.equal(o.depth,0);assert.equal(o.size,25);assert.equal(o.grain,5);assert.equal(o.x,20);assert.equal(o.seed,0);assert.equal(E.settings().shape,'sphere');assert.equal(E.settings().carrier,'none');assert.equal(E.settings().relief,'raised');});

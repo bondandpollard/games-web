@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-patterns/js/patterns-engine.js');
+const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../games/patterns/js/patterns-engine.js');
 test('mode 5 dimensions',()=>assert.deepEqual([E.WIDTH,E.HEIGHT],[160,256]));
 test('zero means ten',()=>assert.equal(E.spacing(0),10));
 test('all nonzero digits preserved',()=>assert.deepEqual(Array.from({length:9},(_,i)=>E.spacing(i+1)),[1,2,3,4,5,6,7,8,9]));

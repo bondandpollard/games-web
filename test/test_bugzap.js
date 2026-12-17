@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-bugzap/js/bugzap-engine.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/bugzap/js/bugzap-engine.js');
 const game=(rng=()=>.5)=>E.start(E.create(rng));
 test('39 by 32 character grid',()=>{assert.equal(E.COLS,39);assert.equal(E.ROWS,32);assert.equal(E.GROUND,31);});
 test('initial state represents automatic opening miss',()=>{let s=E.create(()=>0);assert.equal(s.bugX,1);assert.equal(s.bugY,2);assert.equal(s.laserX,0);assert.equal(s.phase,'ready');});

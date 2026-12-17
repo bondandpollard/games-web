@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/retro-screensavers/js/screensaver-engine.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../games/screensavers/js/screensaver-engine.js');
 test('seeded randomness repeats',()=>{const a=E.random(42),b=E.random(42);assert.deepEqual(Array.from({length:50},a),Array.from({length:50},b));});
 test('different seeds vary',()=>assert.notEqual(E.random(1)(),E.random(2)()));
 test('star count and initial depth range',()=>{const f=E.create(320);assert.equal(f.stars.length,320);assert.ok(f.stars.every(s=>s.z>=E.NEAR&&s.z<=E.FAR));});

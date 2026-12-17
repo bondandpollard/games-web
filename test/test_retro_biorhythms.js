@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const E=require('../games/retro-biorhythms/js/biorhythms-engine.js');
+const E=require('../games/biorhythms/js/biorhythms-engine.js');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
 test('original periods and order',()=>assert.deepEqual(E.cycles.map(c=>c.period),[23,28,33]));
 test('original colour mapping',()=>assert.deepEqual(E.cycles.map(c=>c.letter),['P','E','I']));

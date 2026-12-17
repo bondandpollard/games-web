@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../games/retro-planets/js/planets-engine.js');const near=(a,b,t=1e-9)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);const earth=P.planets[2],mercury=P.planets[0];
+const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../games/planets/js/planets-engine.js');const near=(a,b,t=1e-9)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);const earth=P.planets[2],mercury=P.planets[0];
 test('eight planets and one dwarf planet',()=>{assert.equal(P.planets.length,9);assert.equal(P.planets.filter(p=>p.dwarf).length,1);assert.equal(P.planets[8].name,'Pluto');});
 test('orbital distances and periods ordered',()=>{for(let i=1;i<9;i++){assert.ok(P.planets[i].a>P.planets[i-1].a);assert.ok(P.planets[i].period>P.planets[i-1].period);}});
 test('Earth has unit radius',()=>near(earth.a,1));

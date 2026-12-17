@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- HTML describes the page, CSS controls its appearance, and JavaScript
+         supplies the instructions that make the game work. The browser reads
+         all three from this one file. No server or installation is needed. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Onion Salon</title>
+
+    <!-- CSS: selectors choose elements; properties set colours, sizes, etc.
+         A dot selects a class, and a hash selects an id (or denotes a colour
+         when used as a colour value). -->
+    <style>
+        /* Use predictable box sizes: padding and borders count towards the width. */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Set the colours and default font for the whole page. */
+        body {
+            margin: 0;
+            background: #fff0e6;
+            color: #472c58;
+            font-family: system-ui,sans-serif;
+        }
+
+        /* Keep the game centred, with space around the edges. */
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* Centre the title and subtitle. */
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(2.3rem,6vw,4rem);
+            margin: 0;
+            letter-spacing: -2px;
+            color: #843e86;
+        }
+
+        header p {
+            margin: 4px 0 20px;
+        }
+
+        /* CSS Grid puts the mirror and controls side by side on wide screens. */
+        .game {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 18px;
+        }
+
+        /* Both panels share rounded borders, padding and a shadow. */
+        .mirror,.controls {
+            border: 3px solid #f2b7cc;
+            border-radius: 26px;
+            background: #fffdf8;
+            padding: 16px;
+            box-shadow: 0 5px 0 #e7c4cd;
+        }
+
+        /* The mirror has its own soft, oval background. */
+        .mirror {
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 32%,#fffdf8 0 44%,#f8e2ff 75%);
+        }
+
+        /* Scale the onion drawing to fit the mirror. */
+        .mirror svg {
+            display: block;
+            width: 100%;
+            max-height: 480px;
+            margin: auto;
+        }
+
+        /* Style the customer name and the message below the drawing. */
+        .name {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .message {
+            min-height: 3em;
+            font-weight: 650;
+        }
+
+        /* Flexbox lets the styling station buttons wrap onto another line. */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* These rules style every button, including buttons created by JavaScript. */
+        button {
+            font: inherit;
+            cursor: pointer;
+            color: #472c58;
+            border: 2px solid #e8cbe8;
+            border-radius: 14px;
+            background: #fff;
+            padding: 10px 13px;
+            min-height: 44px;
+            font-weight: 700;
+        }
+
+        /* Change the background when a mouse pointer is over a button. */
+        button:hover {
+            background: #f8e6ff;
+        }
+
+        /* Show a clear outline when navigating with the keyboard. */
+        button:focus-visible {
+            outline: 3px solid #8553a8;
+            outline-offset: 3px;
+        }
+
+        /* Highlight the selected station or style. */
+        button[aria-pressed=true] {
+            background: #eac9f5;
+            border-color: #9257ad;
+        }
+
+        h2 {
+            margin: 18px 0 9px;
+            font-size: 1.1rem;
+        }
+
+        /* Show style choices in a two-column grid. */
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 8px;
+        }
+
+        .choices button {
+            min-height: 65px;
+        }
+
+        /* Arrange the four main action buttons. */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        /* Give the Ta-da! button a stronger colour. */
+        .primary {
+            background: #8851a8;
+            color: white;
+            border-color: #8851a8;
+        }
+
+        .primary:hover {
+            background: #73438e;
+        }
+
+        .secondary {
+            background: #ffdd9d;
+            border-color: #edbf72;
+        }
+
+        .hint {
+            font-size: .9rem;
+            color: #705a7c;
+        }
+
+        /* Animations move the onion and blink its eyes without changing the game data. */
+        .onion {
+            transform-origin: 180px 330px;
+            animation: bob 2.8s ease-in-out infinite;
+        }
+
+        .eyes {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: blink 5s infinite;
+        }
+
+        /* JavaScript adds the celebrate class when a makeover is finished. */
+        .celebrate .onion {
+            animation: dance .65s ease-in-out 3;
+        }
+
+        .spark {
+            animation: twinkle .8s alternate infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* Keyframes describe how an animation changes over time. */
+        @keyframes bob {
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes blink {
+            0%,45%,49%,100% {
+                transform: scaleY(1);
+            }
+            47% {
+                transform: scaleY(.08);
+            }
+        }
+
+        @keyframes dance {
+            25% {
+                transform: translateY(-12px) rotate(-5deg);
+            }
+            75% {
+                transform: translateY(-12px) rotate(5deg);
+            }
+        }
+
+        @keyframes twinkle {
+            to {
+                transform: scale(.55);
+                opacity: .55;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin: 20px;
+            font-size: .85rem;
+        }
+
+        /* On narrow screens, stack the panels and shrink the drawing. */
+        @media(max-width:700px) {
+            main {
+                padding: 10px;
+            }
+            .game {
+                grid-template-columns: 1fr;
+            }
+            .mirror svg {
+                max-height: 340px;
+            }
+            .controls {
+                padding: 12px;
+            }
+        }
+
+        /* Respect the device setting for people who prefer less animation. */
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none!important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- The main area contains everything the player sees. -->
+    <main>
+
+        <!-- The title and subtitle of the game. -->
+        <header>
+            <h1>🧅 Onion Salon</h1>
+            <p>Big styles for little onions!</p>
+        </header>
+
+        <!-- Two panels: the mirror on the left and styling controls on the right. -->
+        <div class="game">
+
+            <!-- MIRROR: JavaScript fills in the customer name and message. -->
+            <section class="mirror" id="mirror">
+                <div class="name" id="customer"></div>
+
+                <!-- SVG (Scalable Vector Graphics) draws the onion using shapes and coordinates. The viewBox is a 360 by 390 drawing area; x goes right and y goes down. -->
+                <svg viewBox="0 0 360 390" role="img" aria-label="Animated onion customer wearing your chosen makeover">
+
+                    <!-- Reusable colours and patterns. These definitions do not draw anything by themselves. -->
+                    <defs>
+
+                        <!-- The skin gradient blends two colours. JavaScript changes them for each customer. -->
+                        <linearGradient id="skin" x2=".8" y2="1">
+                            <stop id="skin1" stop-color="#ffdf9a"/>
+                            <stop id="skin2" offset="1" stop-color="#d5894c"/>
+                        </linearGradient>
+
+                        <!-- A repeating pattern for spotty clothes. -->
+                        <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                            <circle cx="6" cy="6" r="3" fill="#fff8a6"/>
+                        </pattern>
+
+                        <!-- A repeating pattern for striped clothes. -->
+                        <pattern id="stripes" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                            <rect width="11" height="22" fill="#fff2ac"/>
+                        </pattern>
+                    </defs>
+
+                    <!-- Draw the oval mirror and the shadow under the onion. -->
+                    <ellipse cx="180" cy="208" rx="157" ry="180" fill="#fff9ff" stroke="#dfb3ef" stroke-width="6"/>
+                    <ellipse cx="180" cy="365" rx="86" ry="12" fill="#e7d5eb"/>
+
+                    <!-- Group the onion shapes so CSS can animate them together. Later shapes are drawn on top of earlier ones. -->
+                    <g class="onion" stroke="#603b50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+
+                        <!-- Legs and shoes. -->
+                        <path d="M141 305 L137 345 M219 305 L223 345" stroke-width="13"/>
+                        <ellipse cx="132" cy="350" rx="23" ry="10" fill="#72458d"/>
+                        <ellipse cx="228" cy="350" rx="23" ry="10" fill="#72458d"/>
+
+                        <!-- Arms and hands. -->
+                        <path d="M126 258 Q91 254 78 286 M234 258 Q269 254 282 286" stroke-width="13" fill="none"/>
+                        <circle cx="78" cy="288" r="10" fill="url(#skin)"/>
+                        <circle cx="282" cy="288" r="10" fill="url(#skin)"/>
+
+                        <!-- An empty group for clothes. JavaScript inserts the chosen outfit here. -->
+                        <g id="clothes"></g>
+
+                        <!-- The onion body. In a path, M means move, L means line, Q and C draw curves, and Z closes the shape. -->
+                        <path d="M180 55 C160 80 84 101 81 165 C76 226 119 256 180 256 C241 256 284 226 279 165 C276 101 200 80 180 55 Z" fill="url(#skin)"/>
+
+                        <!-- Two curved lines give the onion its characteristic shape. -->
+                        <path d="M171 75 Q113 145 130 229 M189 75 Q247 145 230 229" stroke="#8f523d" stroke-opacity=".22" fill="none"/>
+
+                        <!-- JavaScript adds hair and makeup to these empty groups. -->
+                        <g id="hair"></g>
+                        <g id="makeup"></g>
+
+                        <!-- Eyes: white ovals, dark pupils and tiny white highlights. CSS makes the group blink. -->
+                        <g class="eyes">
+                            <ellipse cx="145" cy="164" rx="14" ry="18" fill="white"/>
+                            <ellipse cx="215" cy="164" rx="14" ry="18" fill="white"/>
+                            <ellipse cx="149" cy="166" rx="6" ry="9" fill="#432f4d" stroke="none"/>
+                            <ellipse cx="219" cy="166" rx="6" ry="9" fill="#432f4d" stroke="none"/>
+                            <circle cx="151" cy="163" r="2.5" fill="white" stroke="none"/>
+                            <circle cx="221" cy="163" r="2.5" fill="white" stroke="none"/>
+                        </g>
+
+                        <!-- Nose and smiling mouth. -->
+                        <path d="M177 178 Q172 190 183 190" fill="none"/>
+                        <path d="M161 210 Q180 229 199 210" fill="#9d4265"/>
+
+                        <!-- More empty groups for the selected moustache and accessories. -->
+                        <g id="moustache"></g>
+                        <g id="accessories"></g>
+                    </g>
+
+                    <!-- Celebration stars. Initially hidden; the Ta-da! button makes them visible. -->
+                    <g id="sparkles" fill="#ffca45" stroke="#c98a45" stroke-width="1" visibility="hidden">
+                        <path class="spark" d="M42 100 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+                        <path class="spark" d="M310 90 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+                        <path class="spark" d="M305 270 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+                        <path class="spark" d="M45 270 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5z"/>
+                    </g>
+                </svg>
+                <div class="message" id="message" aria-live="polite"></div>
+            </section>
+
+            <!-- CONTROLS: JavaScript creates the station and style buttons inside the empty div elements. -->
+            <section class="controls">
+                <div class="tabs" id="tabs" aria-label="Styling stations"></div>
+                <h2 id="station"></h2>
+                <div class="choices" id="choices"></div>
+
+                <!-- These four buttons are always present. Their id attributes connect them to JavaScript click handlers. -->
+                <div class="actions">
+                    <button id="surprise" class="secondary">🎲 Surprise me</button>
+                    <button id="finish" class="primary">✨ Ta-da!</button>
+                    <button id="next">🧅 Next customer</button>
+                    <button id="reset">Start over</button>
+                </div>
+                <p class="hint">There is no wrong makeover. Try as many styles as you like!</p>
+
+                <!-- A counter updated by JavaScript. aria-live helps screen readers announce changes. -->
+                <p id="count" aria-live="polite">Makeovers completed: 0</p>
+            </section>
+        </div>
+
+        <!-- Project credit and version number. -->
+        <footer>Onion Salon • A Bond &amp; Pollard arcade project • v1.0.0</footer>
+    </main>
+
+    <script>
+        'use strict';
+
+        // ================================================================
+        // JAVASCRIPT: the instructions that make the game interactive.
+        // ================================================================
+        // A function is a reusable set of instructions. This short function
+        // finds an HTML or SVG element by its unique id (for example, "finish").
+        const $ = id => document.getElementById(id);
+
+        // DATA: an array is a list. Each customer has four items:
+        // [name, light skin colour, dark skin colour, greeting].
+        // JavaScript starts counting array positions at zero.
+        const customers = [
+            ['Ollie Onion','#ffdf9a','#d5894c','I fancy something fabulous!'],
+            ['Ruby Red','#edb2e4','#b46cb5','Can I have a colourful new look?'],
+            ['Pearl Onion','#fff6da','#cbb88f','Let’s try something really jazzy!'],
+            ['Sunny Onion','#fff2a0','#e8aa4e','Surprise me with a super style!']
+        ];
+
+        // STYLES: an object groups related information under named keys.
+        // Each station contains an array of style choices. Most choices have
+        // a button label and SVG drawing instructions stored as a string.
+        // Clothes instead store a label, colour and optional pattern name.
+        // An empty string means there is nothing to draw or no pattern.
+        const styles = {
+            hair: [
+                ['🌱 Sprout','<path d="M180 68 Q151 37 151 24 Q176 25 182 52 Q189 12 211 16 Q212 46 180 68Z" fill="#72b96d"/>'],
+                ['💇 Pink bob','<path d="M87 169 Q55 83 126 64 Q180 35 234 64 Q305 83 273 169 L251 143 Q235 120 232 102 Q189 140 122 107 L110 151Z" fill="#f08bb8"/>'],
+                ['🌈 Rainbow curls','<g stroke-width="2"><circle cx="112" cy="103" r="26" fill="#f589a6"/><circle cx="142" cy="78" r="28" fill="#ffbd62"/><circle cx="177" cy="67" r="29" fill="#ffe77e"/><circle cx="212" cy="78" r="28" fill="#83cf9c"/><circle cx="244" cy="104" r="26" fill="#9ba4ed"/></g>'],
+                ['🎸 Purple spikes','<path d="M102 119 L89 58 131 76 143 22 172 60 205 13 218 65 263 39 249 118 Q180 83 102 119Z" fill="#9c6bcb"/>']
+            ],
+
+            moustache: [
+                ['😊 None',''],
+                ['〰️ Curly','<path d="M180 199 Q159 180 146 194 Q133 202 127 186 Q119 214 150 218 Q169 220 180 205 Q191 220 210 218 Q241 214 233 186 Q227 202 214 194 Q201 180 180 199Z" fill="#643e52"/>'],
+                ['🥸 Big bushy','<path d="M180 197 Q158 181 141 191 Q126 200 134 215 Q155 223 180 208 Q205 223 226 215 Q234 200 219 191 Q202 181 180 197Z" fill="#b37638"/>'],
+                ['💜 Purple twirls','<path d="M180 200 Q150 183 139 203 Q128 215 120 198 M180 200 Q210 183 221 203 Q232 215 240 198" stroke="#9f4dbb" stroke-width="11" fill="none"/>']
+            ],
+
+            makeup: [
+                ['🌼 Natural',''],
+                ['🌸 Rosy cheeks','<ellipse cx="120" cy="195" rx="17" ry="9" fill="#f38cac" stroke="none" opacity=".8"/><ellipse cx="240" cy="195" rx="17" ry="9" fill="#f38cac" stroke="none" opacity=".8"/>'],
+                ['✨ Glitter','<g fill="#ffd45d" stroke="#b97b42" stroke-width="1"><path d="M115 179 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/><path d="M245 179 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/></g><path d="M130 144 Q145 130 160 144 M200 144 Q215 130 230 144" stroke="#a576dd" stroke-width="7" fill="none"/>'],
+                ['💙 Blue stars','<g fill="#76aaf1" stroke="none"><path d="M119 181 l5 9 10 1 -7 7 2 10 -10 -5 -10 5 2 -10 -7 -7 10 -1z"/><path d="M241 181 l5 9 10 1 -7 7 2 10 -10 -5 -10 5 2 -10 -7 -7 10 -1z"/></g>']
+            ],
+
+            clothes: [
+                ['👕 Plain top','#a9d8df',''],
+                ['🪩 Disco jacket','#ad74d4','dots'],
+                ['🌈 Jazzy stripes','#f28aa2','stripes'],
+                ['👗 Party dress','#71c8b1','dots'],
+                ['🧥 Golden coat','#f2b65d',''],
+                ['💙 Starry suit','#79a3e3','dots']
+            ],
+
+            accessories: [
+                ['🙂 None',''],
+                ['👓 Big glasses','<g stroke="#7855aa" stroke-width="7" fill="none"><circle cx="145" cy="165" r="25"/><circle cx="215" cy="165" r="25"/><path d="M170 165 H190 M120 160 L88 150 M240 160 L272 150"/></g>'],
+                ['🎀 Bow tie','<path d="M180 270 L150 254 V286 Z M180 270 L210 254 V286 Z" fill="#ee81ae"/><circle cx="180" cy="270" r="9" fill="#f9bf65"/>'],
+                ['👑 Crown','<path d="M141 89 L135 45 161 64 180 37 199 64 225 45 219 89Z" fill="#ffcf58"/><circle cx="180" cy="68" r="7" fill="#e884b4"/>'],
+                ['📿 Necklace','<path d="M145 248 Q180 294 215 248" fill="none" stroke="#e8ad4e" stroke-width="6"/><circle cx="180" cy="273" r="10" fill="#e68cb9"/>']
+            ]
+        };
+
+        // Names displayed on the styling station buttons.
+        const labels = {
+            hair:'💇 Hair',
+            moustache:'🥸 Moustache',
+            makeup:'💄 Makeup',
+            clothes:'👗 Clothes',
+            accessories:'👑 Extras'
+        };
+
+        // GAME STATE: variables remember what is happening while we play.
+        // let allows these values to change; const keeps a binding fixed.
+        let customer = 0;       // Index of the current customer.
+        let station = 'hair';   // Station currently selected.
+        let look = {};          // Selected style index for each station.
+        let completed = 0;      // Number of finished makeovers.
+        let finished = false;   // Boolean: has this look already been counted?
+
+        // RESET: select the first style in every category and hide the stars.
+        function resetLook() {
+            // map builds [category, 0] pairs; fromEntries turns them into an object.
+            look = Object.fromEntries(Object.keys(styles).map(k => [k, 0]));
+            finished = false;
+            $('sparkles').setAttribute('visibility', 'hidden');
+            $('mirror').classList.remove('celebrate');
+        }
+
+        // RENDER: turn the remembered game state into the picture on screen.
+        function render() {
+            const c = customers[customer];
+
+            // Display the customer's name and set the two skin gradient colours.
+            $('customer').textContent = c[0];
+            $('skin1').setAttribute('stop-color', c[1]);
+            $('skin2').setAttribute('stop-color', c[2]);
+
+            // A for loop repeats the instructions for each styling category.
+            for (const k of Object.keys(styles)) {
+                const s = styles[k][look[k]];
+
+                // An if statement chooses which instructions to run.
+                // Clothes need a shape, a colour and possibly a pattern.
+                if (k === 'clothes') {
+                    // The question mark chooses the dress shape for option 3
+                    // (the fourth choice), or the normal top shape otherwise.
+                    const shape = look[k] === 3
+                        ? 'M132 241 Q180 258 228 241 L253 327 Q180 348 107 327Z'
+                        : 'M132 241 Q180 258 228 241 L242 310 Q180 331 118 310Z';
+
+                    // A template string uses backticks and ${...} to insert values.
+                    // The optional second path places the pattern over the colour.
+                    // The final path draws the neckline.
+                    $(k).innerHTML = `<path d="${shape}" fill="${s[1]}"/>${s[2] ? `<path d="${shape}" fill="url(#${s[2]})" stroke="none"/>` : ''}<path d="M156 250 L180 273 204 250" fill="none" stroke-width="2"/>`;
+                } else {
+                    // Insert the selected SVG artwork into its named group.
+                    $(k).innerHTML = s[1];
+                }
+            }
+
+            // textContent changes plain text; innerHTML inserts markup.
+            $('count').textContent = `Makeovers completed: ${completed}`;
+            renderChoices();
+        }
+
+        // CHOICES: build the station tabs and style buttons from the data above.
+        function renderChoices() {
+            $('station').textContent = `Choose a style — ${labels[station]}`;
+
+            // Remove old tabs before rebuilding them.
+            $('tabs').replaceChildren();
+
+            for (const [k, label] of Object.entries(labels)) {
+                const b = document.createElement('button');
+                b.textContent = label;
+                b.setAttribute('aria-pressed', String(station === k));
+
+                // onclick registers instructions to run when the player clicks.
+                b.onclick = () => {
+                    station = k;
+                    renderChoices();
+                };
+
+                $('tabs').append(b);
+            }
+
+            // Build one button for every style in the selected station.
+            $('choices').replaceChildren();
+            styles[station].forEach((s, i) => {
+                const b = document.createElement('button');
+                b.textContent = s[0];
+                b.setAttribute('aria-pressed', String(look[station] === i));
+
+                // Save the player's choice, then redraw the onion.
+                b.onclick = () => {
+                    look[station] = i;
+                    finished = false;
+                    $('sparkles').setAttribute('visibility', 'hidden');
+                    $('message').textContent = 'Ooh, looking good!';
+                    render();
+                };
+
+                $('choices').append(b);
+            });
+        }
+
+        // SURPRISE ME: randomly choose one style in each category.
+        $('surprise').onclick = () => {
+            for (const k in styles)
+                look[k] = Math.floor(Math.random() * styles[k].length);
+
+            // Math.random gives a number from 0 up to (but not including) 1.
+            // Multiplying by the number of styles and rounding down gives an index.
+            finished = false;
+            $('sparkles').setAttribute('visibility', 'hidden');
+            $('message').textContent = 'What a surprise!';
+            render();
+        };
+
+        // TA-DA!: count the makeover, show stars and play the dance animation.
+        $('finish').onclick = () => {
+            // The ! means "not". Count this look only if it has not been finished.
+            if (!finished) {
+                completed++;
+                finished = true;
+            }
+
+            $('sparkles').setAttribute('visibility', 'visible');
+            $('mirror').classList.remove('celebrate');
+
+            // Reading offsetWidth forces the browser to update its layout so
+            // removing and adding the class restarts the dance animation.
+            void $('mirror').offsetWidth;
+            $('mirror').classList.add('celebrate');
+            $('message').textContent = 'I love my new look! Thank you, stylist!';
+            render();
+        };
+
+        // NEXT CUSTOMER: advance through the list, then wrap back to the first.
+        $('next').onclick = () => {
+            // The remainder operator (%) makes the index wrap around.
+            customer = (customer + 1) % customers.length;
+            resetLook();
+            $('message').textContent = customers[customer][3];
+            render();
+        };
+
+        // START OVER: reset the current customer's look, not the total count.
+        $('reset').onclick = () => {
+            resetLook();
+            $('message').textContent = customers[customer][3];
+            render();
+        };
+
+        // STARTUP: these instructions run once when the browser opens the file.
+        // The event handlers above wait for clicks; the following calls run now.
+        resetLook();
+        $('message').textContent = customers[customer][3];
+        render();
+    </script>
+</body>
+</html>
