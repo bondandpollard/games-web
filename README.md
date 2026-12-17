@@ -6,7 +6,7 @@ Retro Arcade is a collection of browser games, educational demonstrations and cr
 
 ## Play online
 
-Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 27 applications: 25 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
+Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 28 applications: 26 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
 
 | Application / documentation | Run online |
 | --- | --- |
@@ -19,6 +19,7 @@ Play online at <https://bondandpollard.github.io/games-web/>. The collection con
 | [Golf](games/golf/README.md) | [Open](https://bondandpollard.github.io/games-web/games/golf/) |
 | [Gomoku](games/gomoku/README.md) | [Open](https://bondandpollard.github.io/games-web/games/gomoku/) |
 | [Island](games/island/README.md) | [Open](https://bondandpollard.github.io/games-web/games/island/) |
+| [Keyboard Tutor](games/keyboard/README.md) | [Open](https://bondandpollard.github.io/games-web/games/keyboard/) |
 | [Marslander](games/marslander/README.md) | [Open](https://bondandpollard.github.io/games-web/games/marslander/) |
 | [Mutant Swarm](games/mutant-swarm/README.md) | [Open](https://bondandpollard.github.io/games-web/games/mutant-swarm/) |
 | [Onion Salon](games/onion-salon/README.md) | [Open](https://bondandpollard.github.io/games-web/games/onion-salon/) |

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Keyboard Tutor | Retro Arcade</title><link rel="stylesheet" href="css/keyboard.css"></head>
+<body><main>
+<header><a href="../../index.html">← Retro Arcade</a><p class="eyebrow">ACORN ELECTRON INTRODUCTORY CASSETTE • 1983</p><h1>Keyboard Tutor</h1><p>Learn the Electron keyboard, one key at a time.</p></header>
+<section class="screen" aria-label="Keyboard tutor">
+<div class="topline"><span id="partLabel">PART 1 / 6</span><span id="caps"><i></i> CAPS LOCK ON</span><span id="progress">0 / 10</span></div>
+<div class="keyboard-scroll" tabindex="0" aria-label="Scrollable Electron keyboard"><div id="keyboard" class="keyboard"></div></div>
+<div class="modline"><span>Virtual modifiers:</span><button type="button" id="shift" aria-pressed="false">SHIFT</button><button type="button" id="ctrl" aria-pressed="false">CTRL</button><button type="button" id="func" aria-pressed="false">FUNC</button><span id="modStatus">None selected</span></div>
+<div class="lesson"><div class="lesson-top"><label for="lessonSelect">Lesson</label><select id="lessonSelect"></select></div><h2 id="lessonTitle"></h2><p id="description"></p>
+<div class="prompt" id="prompt" role="status" aria-live="polite">Ready?</div><p id="detail" aria-live="polite"></p><p id="hint"></p>
+<div class="stats"><div><span>Correct</span><strong id="score">0 / 0</strong></div><div><span>Last response</span><strong id="lastTime">—</strong></div><div><span>Average correct time</span><strong id="average">—</strong></div></div>
+<div class="actions"><button id="primary" class="primary">Start lesson</button><button id="repeat">Restart lesson</button><button id="end">End session</button></div></div>
+</section>
+<details><summary>Using a modern keyboard</summary><p>Press the corresponding physical key or tap a key on the virtual Electron keyboard. The selected lesson sets the simulated CAPS LOCK state, independently of your real keyboard. Hold physical SHIFT or select the virtual SHIFT button. Select virtual CTRL or FUNC to avoid browser shortcuts; FUNC can also be toggled with F2. Insert represents COPY. Punctuation uses Electron key positions rather than your PC's printed symbols (the key immediately after semicolon represents colon). Mobile users can scroll the keyboard sideways or rotate to landscape. Space advances after feedback; Escape ends the session.</p><p>After 2.5 seconds the requested key and modifiers are highlighted. Each question allows one answer. The average is calculated from correct answers only.</p></details>
+<footer>Independent tribute to KEYBOARD by P.H. and B.B. • Original browser implementation © 2026 Bond &amp; Pollard Ltd.</footer>
+</main><script src="js/keyboard-engine.js"></script><script src="js/keyboard.js"></script></body></html>
