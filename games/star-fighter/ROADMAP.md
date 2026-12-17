@@ -22,7 +22,13 @@ Develop incrementally: design, implement, test, review and accept each milestone
 
 Future balancing adjustments are outside the v1.0 scope. Future ideas include fuel scooping, additional missions, spacecraft variants and expanded flight mechanics. A separate wireframe-3d learning repository will explore the graphics mathematics from first principles; avoid introducing an unnecessary graphics framework into this game.
 
-## Post-release directory refactoring
+## Arcade consolidation — 17 December 2026
+
+Starfighter is now part of the [Retro Arcade repository](https://github.com/bondandpollard/games-web). Its current production entry point is `games/star-fighter/index.html` from the repository root, with JavaScript and CSS beneath that directory. Its regression tests are in the shared `test/` directory; see [README.md](README.md) for the current commands and [CHANGELOG.md](CHANGELOG.md) for the migration record. The [published game](https://bondandpollard.github.io/games-web/games/star-fighter/) retains the opt-in practice mode. The 738-test Arcade regression suite passed on Windows. The author confirmed desktop and mobile arcade acceptance.
+
+The following checklists record earlier milestones in the former standalone repository and are not a list of current migration tasks. Historical paths and acceptance records are intentionally preserved.
+
+## Historical post-release directory refactoring (former standalone repository)
 
 - [x] Consolidate production JavaScript in `web/js/` and CSS in `web/css/`; retain `web/index.html`.
 - [x] Retain automated tests in `test/` and update dependencies and documentation to reflect the relocated web assets.

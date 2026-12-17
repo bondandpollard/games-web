@@ -2,41 +2,41 @@
 
 Classic arcade gameplay. Free to play. Straight from your browser.
 
-Retro Arcade is a collection of browser games by Ian Bond and Bond & Pollard Ltd, inspired by 1980s arcade gaming. It brings together original Acorn Electron game restorations and new JavaScript games in one easy-to-use menu.
+Retro Arcade is a collection of browser games, educational demonstrations and creative tools by Ian Bond and Bond & Pollard Ltd, inspired by 1980s computing and arcade gaming. It brings together original Acorn Electron game restorations, independently developed tributes and new JavaScript applications in one easy-to-use menu.
 
 ## Play online
 
-Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 25 local applications and two separately hosted original restorations.
+Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 27 applications: 25 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
 
-| Application | Play |
+| Application / documentation | Run online |
 | --- | --- |
 | [Asteroid](https://github.com/bondandpollard/asteroid) | [Play](https://bondandpollard.github.io/asteroid/web/) |
 | [Star Wars](https://github.com/bondandpollard/star-wars) | [Play](https://bondandpollard.github.io/star-wars/web/) |
-| [asteroid-storm](games/asteroid-storm/README.md) | [Play](games/asteroid-storm/index.html) |
-| [biorhythms](games/biorhythms/README.md) | [Play](games/biorhythms/index.html) |
-| [bugzap](games/bugzap/README.md) | [Play](games/bugzap/index.html) |
-| [dodgems](games/dodgems/README.md) | [Play](games/dodgems/index.html) |
-| [golf](games/golf/README.md) | [Play](games/golf/index.html) |
-| [gomoku](games/gomoku/README.md) | [Play](games/gomoku/index.html) |
-| [island](games/island/README.md) | [Play](games/island/index.html) |
-| [marslander](games/marslander/README.md) | [Play](games/marslander/index.html) |
-| [mutant-swarm](games/mutant-swarm/README.md) | [Play](games/mutant-swarm/index.html) |
-| [onion-salon](games/onion-salon/README.md) | [Play](games/onion-salon/index.html) |
-| [orbital-descent](games/orbital-descent/README.md) | [Play](games/orbital-descent/index.html) |
-| [patterns](games/patterns/README.md) | [Play](games/patterns/index.html) |
-| [photon-patrol](games/photon-patrol/README.md) | [Play](games/photon-patrol/index.html) |
-| [piano](games/piano/README.md) | [Play](games/piano/index.html) |
-| [planets](games/planets/README.md) | [Play](games/planets/index.html) |
-| [positron-invaders](games/positron-invaders/README.md) | [Play](games/positron-invaders/index.html) |
-| [print-studio](games/print-studio/README.md) | [Play](games/print-studio/index.html) |
-| [river-crossing](games/river-crossing/README.md) | [Play](games/river-crossing/index.html) |
-| [screensavers](games/screensavers/README.md) | [Play](games/screensavers/index.html) |
-| [sketch](games/sketch/README.md) | [Play](games/sketch/index.html) |
-| [space-odyssey](games/space-odyssey/README.md) | [Play](games/space-odyssey/index.html) |
-| [star-fighter](games/star-fighter/README.md) | [Play](games/star-fighter/index.html) |
-| [stereogram-studio](games/stereogram-studio/README.md) | [Play](games/stereogram-studio/index.html) |
-| [turbo-circuit](games/turbo-circuit/README.md) | [Play](games/turbo-circuit/index.html) |
-| [turtle](games/turtle/README.md) | [Play](games/turtle/index.html) |
+| [Asteroid Storm](games/asteroid-storm/README.md) | [Open](https://bondandpollard.github.io/games-web/games/asteroid-storm/) |
+| [Biorhythms](games/biorhythms/README.md) | [Open](https://bondandpollard.github.io/games-web/games/biorhythms/) |
+| [Bug Zap](games/bugzap/README.md) | [Open](https://bondandpollard.github.io/games-web/games/bugzap/) |
+| [Dodgems](games/dodgems/README.md) | [Open](https://bondandpollard.github.io/games-web/games/dodgems/) |
+| [Golf](games/golf/README.md) | [Open](https://bondandpollard.github.io/games-web/games/golf/) |
+| [Gomoku](games/gomoku/README.md) | [Open](https://bondandpollard.github.io/games-web/games/gomoku/) |
+| [Island](games/island/README.md) | [Open](https://bondandpollard.github.io/games-web/games/island/) |
+| [Marslander](games/marslander/README.md) | [Open](https://bondandpollard.github.io/games-web/games/marslander/) |
+| [Mutant Swarm](games/mutant-swarm/README.md) | [Open](https://bondandpollard.github.io/games-web/games/mutant-swarm/) |
+| [Onion Salon](games/onion-salon/README.md) | [Open](https://bondandpollard.github.io/games-web/games/onion-salon/) |
+| [Orbital Descent](games/orbital-descent/README.md) | [Open](https://bondandpollard.github.io/games-web/games/orbital-descent/) |
+| [Patterns](games/patterns/README.md) | [Open](https://bondandpollard.github.io/games-web/games/patterns/) |
+| [Photon Patrol](games/photon-patrol/README.md) | [Open](https://bondandpollard.github.io/games-web/games/photon-patrol/) |
+| [Piano](games/piano/README.md) | [Open](https://bondandpollard.github.io/games-web/games/piano/) |
+| [Planets](games/planets/README.md) | [Open](https://bondandpollard.github.io/games-web/games/planets/) |
+| [Positron Invaders](games/positron-invaders/README.md) | [Open](https://bondandpollard.github.io/games-web/games/positron-invaders/) |
+| [Print Studio](games/print-studio/README.md) | [Open](https://bondandpollard.github.io/games-web/games/print-studio/) |
+| [River Crossing](games/river-crossing/README.md) | [Open](https://bondandpollard.github.io/games-web/games/river-crossing/) |
+| [Screensavers](games/screensavers/README.md) | [Open](https://bondandpollard.github.io/games-web/games/screensavers/) |
+| [Sketch](games/sketch/README.md) | [Open](https://bondandpollard.github.io/games-web/games/sketch/) |
+| [Space Odyssey](games/space-odyssey/README.md) | [Open](https://bondandpollard.github.io/games-web/games/space-odyssey/) |
+| [Starfighter: Operation Eclipse](games/star-fighter/README.md) | [Open](https://bondandpollard.github.io/games-web/games/star-fighter/) |
+| [Stereogram Studio](games/stereogram-studio/README.md) | [Open](https://bondandpollard.github.io/games-web/games/stereogram-studio/) |
+| [Turbo Circuit](games/turbo-circuit/README.md) | [Open](https://bondandpollard.github.io/games-web/games/turbo-circuit/) |
+| [Turtle](games/turtle/README.md) | [Open](https://bondandpollard.github.io/games-web/games/turtle/) |
 
 ## Run locally
 
@@ -49,7 +49,7 @@ Open `index.html` in a modern browser. Keep the directory structure intact. The 
 - `images/`: arcade artwork.
 - `test/`: central regression tests.
 
-Run tests from the repository root with Node.js 18 or later: `node --test test/*.js`.
+Run tests from the repository root with Node.js 18 or later: `node --test test/*.js`. The consolidated suite passed all 738 tests on Windows on 17 December 2026, with no failures or skips. The author also confirmed desktop and mobile arcade acceptance.
 
 ## Publishing
 

@@ -32,7 +32,7 @@ This is **v1.0 — the complete Operation Eclipse mission**. The entire mission 
 
 ## Getting started
 
-Extract the complete repository or clone the repository. Open `index.html` in a modern browser and select **Launch mission**. No installation, local web server, external graphics library or audio files are required. Keep the directory structure intact. The game directory is self-contained, with stylesheets in `css/` and all production JavaScript in `js/`. Node.js is only required to run the automated tests.
+Extract or clone the [games-web repository](https://github.com/bondandpollard/games-web). Open `games/star-fighter/index.html` in a modern browser and select **Launch mission**. No installation, local web server, external graphics library or audio files are required. Keep the directory structure intact. The game directory is self-contained, with stylesheets in `css/` and all production JavaScript in `js/`. Node.js is only required to run the automated tests.
 
 You can fly using a keyboard on a computer or the on-screen controls on a phone or tablet. Sound starts after you launch the mission; use **Sound: On/Off** to mute or restore it. Press P or select Pause whenever you need to interrupt a flight. The game also pauses when the browser loses focus. The flight clock, fuel consumption and laser cooling stop while paused.
 
@@ -120,32 +120,34 @@ All graphics are generated from code. The cockpit uses HTML/CSS, SVG instrument 
 
 The engine stores normalised thrust, yaw, pitch and roll rates in `s.controls`. A linear slew-rate limiter integrates the transition from the old rate to the demanded rate over each simulation step, including any time spent at the requested rate. Steering takes 0.12 seconds to reach full rate from rest, with the same damping interval on release. Thrust takes 0.20 seconds to reach full demand. Positive thrust adds up to 0.50 nominal-speed units per second and braking subtracts up to 0.75. Speed is bounded at 0.65–1.35. Reversing the drive passes through zero before applying the opposite demand. The engine advances in substeps of at most 1/60 second. The camera uses integrated local-axis angles; bank-relative trench and docking movement use the integrated pitch rate and midpoint bank. Phase transitions and docking retries clear residual control rates while retaining actual speed. Restart restores nominal speed and neutral controls. These values are configurable engine constants. There is no independent three-dimensional inertial velocity vector, and enemy patrol geometry, scripted travel and mission scoring remain unchanged. Fuel consumption is time-based; endurance depends on the chosen difficulty.
 
+The following paths are relative to the `games-web` repository root.
+
 ```text
-js/touch-controls.js            Shared pointer-input component
-js/graphics-3d.js               Rotation, camera basis, stars and mesh projection
-js/enemy-ships.js               Three procedural enemy spacecraft meshes
-index.html                      Browser entry point
-css/starfighter.css             Responsive cockpit and touch layout
-js/starfighter-engine.js        Combat state, camera, timing and rules
-js/starfighter-audio.js         Synthesised audio effects
-js/starfighter-scenes.js        Procedural launch and station approach artwork
-js/starfighter.js               Canvas rendering, live SVG gauges and input
-test/test_starfighter.js           Combat engine regression tests
-test/test_starfighter_audio.js     Audio regression tests
-test/test_star_fighter_touch_controls.js        Shared pointer regression tests
-test/test_graphics_3d.js           Graphics mathematics regression tests
-test/test_mission.js               Mission sequencing and state regression tests
-test/test_trench.js                Trench flight, obstacles, missile animation state and development mode tests
-test/test_return.js                Escape, return combat, station approach and resource continuity tests
-test/test_eclipse.js               Eclipse practice entry, climb controls, failure and reset tests
-test/test_docking.js               Docking geometry, flight controls, retries, landing and restart tests
-test/test_flight_dynamics.js       Thrust, braking, steering response and transition tests
-test/test_balance.js               Difficulty profiles, damage, endurance and restart tests
-test/test_visual_refinements.js    Enemy mesh geometry and continuous climb tests
-README.md                     User and developer documentation
-ROADMAP.md                    Development milestones
-CHANGELOG.md                  Release history
-test/test_release.js               Public entry-point regression checks
+games/star-fighter/js/touch-controls.js                           Shared pointer-input component
+games/star-fighter/js/graphics-3d.js                              Rotation, camera basis, stars and mesh projection
+games/star-fighter/js/enemy-ships.js                              Three procedural enemy spacecraft meshes
+games/star-fighter/index.html                                     Browser entry point
+games/star-fighter/css/starfighter.css                            Responsive cockpit and touch layout
+games/star-fighter/js/starfighter-engine.js                       Combat state, camera, timing and rules
+games/star-fighter/js/starfighter-audio.js                        Synthesised audio effects
+games/star-fighter/js/starfighter-scenes.js                       Procedural launch and station approach artwork
+games/star-fighter/js/starfighter.js                              Canvas rendering, live SVG gauges and input
+test/test_starfighter.js                                          Combat engine regression tests
+test/test_starfighter_audio.js                                    Audio regression tests
+test/test_star_fighter_touch_controls.js                          Shared pointer regression tests
+test/test_graphics_3d.js                                          Graphics mathematics regression tests
+test/test_mission.js                                              Mission sequencing and state regression tests
+test/test_trench.js                                               Trench flight, obstacles, missile animation state and development mode tests
+test/test_return.js                                               Escape, return combat, station approach and resource continuity tests
+test/test_eclipse.js                                              Eclipse practice entry, climb controls, failure and reset tests
+test/test_docking.js                                              Docking geometry, flight controls, retries, landing and restart tests
+test/test_flight_dynamics.js                                      Thrust, braking, steering response and transition tests
+test/test_balance.js                                              Difficulty profiles, damage, endurance and restart tests
+test/test_visual_refinements.js                                   Enemy mesh geometry and continuous climb tests
+games/star-fighter/README.md                                      User and developer documentation
+games/star-fighter/ROADMAP.md                                     Development milestones
+games/star-fighter/CHANGELOG.md                                   Release history
+test/test_release.js                                              Public entry-point regression checks
 ```
 
 ## Testing
@@ -153,7 +155,11 @@ test/test_release.js               Public entry-point regression checks
 From the games-web repository root:
 
 ```sh
-node --test test/*.js
+node --test test/test_starfighter.js test/test_starfighter_audio.js test/test_star_fighter_touch_controls.js test/test_graphics_3d.js test/test_mission.js test/test_trench.js test/test_return.js test/test_eclipse.js test/test_docking.js test/test_flight_dynamics.js test/test_balance.js test/test_visual_refinements.js test/test_release.js
 ```
 
+To run the full consolidated Arcade regression suite instead, use `node --test test/*.js` from the repository root.
+
 **133/133 automated tests passed** for v1.0, both before and after the directory refactoring: the 131 gameplay, geometry, audio and input regression cases from v0.9.1 plus two release-entry checks. The post-release developer-mode update restores explicit `?test=1` practice access using the existing `startTest()` engine fixture. Normal launch and restart remain unchanged. The updated regression suite has 134 tests. This is a client-side game, not a tamper-resistant competitive scoring system. Audio tests use a mock AudioContext. Embedded Chromium smoke checks passed at 1280 × 900, 390 × 844 and 844 × 390 for launch, difficulty selection, pause/resume, restart and layout. Direct local-file navigation was blocked in the development environment. Windows local-file play, a complete uninterrupted human-played mission, physical touch and actual audio playback have not been independently verified.
+
+On 17 December 2026, Starfighter was consolidated into Retro Arcade with its production files under `games/star-fighter/` and tests under the repository-level `test/` directory. All 738 tests in the consolidated Arcade suite passed on Windows; the author confirmed desktop and mobile arcade acceptance. The historical release-specific test results above are retained. A complete uninterrupted mission and detailed audio/device-specific acceptance were not independently confirmed.

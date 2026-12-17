@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased — directory refactoring and developer mode
+## 2026-12-17 — Retro Arcade consolidation
+
+- Consolidate Starfighter into `games-web/games/star-fighter/`; the browser entry point is now `games/star-fighter/index.html` relative to the repository root.
+- Retain the existing engine, graphics, audio, practice mode, licence and development history. Move regression tests into the Arcade-wide `test/` directory; rename the touch-input test to `test_star_fighter_touch_controls.js` to avoid a filename collision.
+- Publish at <https://bondandpollard.github.io/games-web/games/star-fighter/>. The full consolidated Arcade suite passed 738 tests on Windows; the author confirmed desktop and mobile arcade acceptance.
+
+## Historical post-v1.0 update — directory refactoring and developer mode (former standalone repository)
 
 - Move all browser JavaScript into `web/js/` and the stylesheet into `web/css/`; keep `web/index.html` unchanged as the entry point.
 - Retain `test/` for automated regression tests and update HTML, module, regression test and documentation references to the relocated web assets.

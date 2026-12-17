@@ -14,7 +14,7 @@ Released under the MIT Licence. See [LICENSE](LICENSE) for details.
 
 **[Play Onion Salon online](https://bondandpollard.github.io/games-web/games/onion-salon/)**
 
-Open `index.html` in a modern browser. No installation, account, internet connection or external libraries are required for local play.
+For local play, clone/download the [games-web repository](https://github.com/bondandpollard/games-web) and open `games/onion-salon/index.html` in a modern browser. No installation, account, internet connection or external libraries are required for local play.
 
 ## Your salon
 
@@ -36,8 +36,7 @@ The entire game is contained in `index.html`. HTML and CSS provide the responsiv
 
 ## Publishing
 
-The application is published on GitHub Pages directly from
-the root of the `main` branch.
+Onion Salon is part of Retro Arcade. The `games-web` repository is published on GitHub Pages from the root of the `main` branch; this game is located under `games/onion-salon/`. The former standalone repository was retired following the 17 December 2026 consolidation.
 
 No build step or server-side processing is required.
 
