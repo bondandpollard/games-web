@@ -21,13 +21,13 @@ Choose Classic Electron (default) or Enhanced Island. Both share sea, speed, pau
 - 800 × 640 Canvas 2D scene, independently drawn using gradients, vector paths and deterministic seeded details.
 - Perspective-spaced wave ribbons and moving highlights, animated shoreline foam, two swaying palms with individually drawn leaflets and drifting clouds.
 - Calm and turbulent seas affect wave amplitude and palm motion; automatic transitions blend over two seconds before the sea state changes every twelve seconds.
-- Daylight, sunset and moonlight have different sky, sea, island and vegetation palettes. The cycle interpolates smoothly between these lighting presets, including sun, moon and stars. This is stylised animation, not a physical ocean or astronomical simulation.
+- Daylight, sunset and moonlight have different sky, sea, island and vegetation palettes. The cycle interpolates smoothly between the lighting palettes while the Sun and Moon travel along distinct east-to-west arcs. The Moon rises slightly later, with different rising and setting bearings. Both discs are clipped at the horizon, their reflections track their positions, and the cycle wraps continuously. This is stylised animation, not a physical ocean or location-specific astronomical simulation.
 - `js/island-enhanced.js` provides the deterministic time, lighting and motion model; `js/island-renderer.js` draws it. `js/island.js` selects the original or enhanced renderer. The Classic engine and its tests are unchanged. No external graphics, libraries, audio or network requests.
 
 ## Tests
 
 From repository root: `node --test test/test_retro_island.js` and `node --test test/test_retro_island_enhanced.js`, or `node --test test/*.js`.
 
-Engine tests verify the deterministic clock, sea transitions, lighting interpolation, motion functions and validation. Visual quality, browser performance and physical-device acceptance require manual testing.
+Engine tests verify the deterministic clock, sea transitions, lighting interpolation, celestial trajectories and horizon crossings, motion functions and validation. Visual quality, browser performance and physical-device acceptance require manual testing.
 
 MIT — Bond & Pollard Ltd, 2026 (new implementation only).
