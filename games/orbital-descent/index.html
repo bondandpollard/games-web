@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080e19">
+<meta name="description" content="Orbital Descent: a retro-futuristic wireframe approach and flight guidance demonstration.">
+<title>Orbital Descent | Retro Arcade</title><link rel="stylesheet" href="css/descent.css">
+</head>
+<body><main class="shell">
+<header><a href="../../index.html">← Retro Arcade</a><p class="tag">ORIGINAL APPLICATION / EXPERIMENTAL FLIGHT DISPLAY</p><h1>Orbital <span>Descent</span></h1><p>Follow a fictional spacecraft through a rotating planetary approach corridor, rendered in the style of late-1970s vector computer displays.</p></header>
+<section id="console" class="console" aria-label="Orbital Descent guidance display">
+ <div class="console-head"><div><span class="led" aria-hidden="true"></span> DESCENT COMPUTER <span class="sub">/ OD-01</span></div><span class="phase" id="phase">ORBIT ACQUISITION</span><button id="exit" hidden>Exit full screen</button></div>
+ <div class="instruments"><div class="screen"><canvas id="view" width="1000" height="720" role="img" aria-label="Moving rectangular approach gates and a rotating wireframe planet"></canvas></div>
+ <aside class="telemetry"><div class="system">AUTOMATIC GUIDANCE <span>DEMO</span></div><dl>
+ <div><dt>RANGE REMAINING</dt><dd id="range">—</dd></div><div><dt>ALTITUDE</dt><dd id="altitude">—</dd></div><div><dt>CLOSURE RATE</dt><dd id="closure">—</dd></div><div><dt>DESCENT RATE</dt><dd id="descent">—</dd></div><div><dt>HEADING</dt><dd id="heading">—</dd></div><div><dt>ROLL</dt><dd id="roll">—</dd></div></dl>
+ <div class="progress"><span>APPROACH PROGRESS</span><progress id="progress" max="100" value="0"></progress><span id="progress-text">0%</span></div><p class="system-note">FICTIONAL TARGET<br>AURELIA / SECTOR 07<br>ILLUSTRATIVE FLIGHT MODEL</p></aside></div>
+ <div class="console-foot"><span>VECTOR DISPLAY / GUIDANCE ACTIVE</span><span id="timer">T+ 00.0</span><span>SIMULATION ONLY</span></div>
+</section>
+<section class="controls" aria-label="Animation controls"><div class="transport"><button id="pause" aria-pressed="false">Pause</button><button id="step">Step frame</button><button id="reset">Restart</button><button id="fullscreen">Full screen</button></div>
+ <label for="speed">Animation speed <output id="speed-value">1×</output><input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+ <label for="seek">Approach position <output id="seek-value">0.0 s</output><input id="seek" type="range" min="0" max="63.9" step="0.1" value="0"></label>
+ <div class="toggles"><label><input id="rails" type="checkbox" checked> Corridor rails</label><label><input id="glow" type="checkbox" checked> Phosphor glow</label><label><input id="scanlines" type="checkbox" checked> CRT scanlines</label></div><p class="muted" id="status" role="status">Demo running.</p></section>
+<div class="notes"><details open><summary>How it works</summary><p>Each rectangular gate is projected from a curved three-dimensional guidance path. As the virtual observer advances, the nearby gates expand and pass beyond the clipping plane. The planet is a rotating sphere with independently generated fictional terrain; only the visible hemisphere is drawn.</p><p>Telemetry follows a simplified, deterministic descent model, not real orbital physics. A complete approach lasts 60 seconds at normal speed, followed by a four-second completion display before the next loop.</p></details><details><summary>Development intentions</summary><p>This first release is an automatic demonstration. Future versions may include manual pitch, yaw and roll, lateral deviation, flight-path scoring and a training mode. See the <a href="https://github.com/bondandpollard/games-web/tree/main/games/orbital-descent">project documentation</a>.</p><p>Space pauses or resumes, F toggles full screen. Reduced-motion preferences start paused.</p></details></div><footer>Original software · Bond &amp; Pollard Ltd, 2026 · No external services · Not a real navigation system</footer>
+</main><script src="js/descent-engine.js"></script><script src="js/descent-renderer.js"></script><script src="js/descent.js"></script></body></html>
