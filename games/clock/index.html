@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101322">
+<title>Clock | Retro Arcade</title>
+<link rel="stylesheet" href="css/clock.css">
+<script defer src="js/clock-engine.js"></script>
+<script defer src="js/clock.js"></script>
+</head>
+<body>
+<main>
+<header><a class="back" href="../../index.html">← Retro Arcade</a><p class="eyebrow">ACORN ELECTRON TRIBUTE · 1983 / 2026</p><h1>Clock</h1><p>An analogue and digital clock inspired by the Electron Introductory Cassette.</p></header>
+<section class="controls" aria-label="Clock controls">
+<div class="modes" role="group" aria-label="Display mode"><button data-mode="analogue" aria-pressed="true">1 · Analogue</button><button data-mode="digital" aria-pressed="false">2 · Digital</button><button data-mode="combined" aria-pressed="false">3 · Both</button></div>
+<div class="actions"><button id="reset" aria-expanded="false" aria-controls="time-form">4 · Reset time</button><button id="system">Use local time</button><button id="fullscreen">Full screen</button></div>
+<form id="time-form" hidden novalidate><p>Enter time (24-hour)</p><div class="fields"><label>Hours<input id="hours" type="number" min="0" max="23" step="1" required inputmode="numeric"></label><label>Minutes<input id="minutes" type="number" min="0" max="59" step="1" required inputmode="numeric"></label><label>Seconds<input id="seconds" type="number" min="0" max="59" step="1" required inputmode="numeric"></label><button type="submit">Set time</button><button type="button" id="cancel">Cancel</button></div><p id="error" role="alert"></p></form>
+<p id="status" role="status">Clock starts at zero, as an elapsed-time demonstration. Set any time or use your device's local time.</p>
+</section>
+<section id="display" class="display" data-mode="analogue" aria-label="Clock display">
+<div id="analogue" class="analogue"><svg viewBox="0 0 500 500" role="img" aria-label="Analogue clock" id="face"><circle cx="250" cy="250" r="193" class="rim"/><g id="ticks"></g><g id="numbers"></g><g id="hour-hand"><path d="M 250 154 L 238 201 L 250 250 L 262 201 Z"/></g><g id="minute-hand"><path d="M 250 105 L 241 178 L 250 250 L 259 178 Z"/></g><line id="second-hand" x1="250" y1="250" x2="250" y2="96"/><circle class="pin" cx="250" cy="250" r="4"/></svg></div>
+<div id="digital" class="digital" hidden><div class="digital-frame"><time id="digits">0:00:00</time></div></div>
+</section>
+<footer><p>Keyboard: 1–3 display mode · 4 reset time · Esc close time entry · F full screen.</p><p>Original CLOCK: T.D., Electron Introductory Cassette. Independent browser tribute, Bond &amp; Pollard Ltd, 2026.</p></footer>
+</main>
+</body>
+</html>

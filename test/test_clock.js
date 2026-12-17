@@ -1,0 +1,18 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../games/clock/js/clock-engine.js');
+test('convert valid time fields',()=>assert.equal(E.secondsFromParts(23,59,59),86399));
+test('reject invalid hours',()=>{for(const h of [-1,24,1.5,NaN,'1']) assert.throws(()=>E.secondsFromParts(h,0,0),RangeError);});
+test('reject invalid minutes and seconds',()=>{for(const n of [-1,60,1.5,Infinity]){assert.throws(()=>E.secondsFromParts(0,n,0));assert.throws(()=>E.secondsFromParts(0,0,n));}});
+test('parts wrap at midnight',()=>assert.deepEqual(E.parts(86400),{hours:0,minutes:0,seconds:0}));
+test('24-hour digital display uses unpadded hours',()=>{assert.equal(E.digital(0),'0:00:00');assert.equal(E.digital(3661),'1:01:01');assert.equal(E.digital(86399),'23:59:59');});
+test('all hands at twelve at midnight and noon',()=>{for(const t of [0,43200])assert.deepEqual(E.angles(t),{hour:0,minute:0,second:0});});
+test('analogue hour advances at twelve-minute boundary',()=>{assert.equal(E.angles(719).hour,0);assert.equal(E.angles(720).hour,6);assert.equal(E.angles(3600).hour,30);});
+test('minute and second hand increments',()=>assert.deepEqual(E.angles(3661),{hour:30,minute:6,second:6}));
+test('initial state and fractional seconds',()=>{const c=E.createClock(100);assert.equal(c.mode,'analogue');assert.equal(c.read(1099),0);assert.equal(c.read(1100),1);});
+test('delayed callback catches up',()=>{const c=E.createClock(0);assert.equal(c.read(3600250),3600);});
+test('running clock wraps across midnight',()=>{const c=E.createClock(50,86399);assert.equal(c.read(1050),0);assert.equal(c.read(2050),1);});
+test('mode changes do not reset the clock',()=>{const c=E.createClock(0,12);c.setMode('digital');c.setMode('combined');assert.equal(c.mode,'combined');assert.equal(c.read(8000),20);assert.throws(()=>c.setMode('unknown'));});
+test('manual reset reanchors the clock',()=>{const c=E.createClock(0);c.setTime(12,34,56,5000);assert.equal(c.read(5000),45296);assert.equal(c.read(6000),45297);});
+test('invalid reset does not change clock state',()=>{const c=E.createClock(0,7);assert.throws(()=>c.setTime(24,0,0,5000));assert.equal(c.read(5000),12);});
