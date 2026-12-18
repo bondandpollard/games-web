@@ -10,7 +10,37 @@
     const lerp=(a,b,t)=>a+(b-a)*t;
     const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
     const wrap=a=>((a+180)%360+360)%360-180;
-    const toward=(a,b,d)=>a+clamp(b-a,-d,d);
+    // Arcade angular response: commanded rate builds over 0.18 s; free rotation
+    // decays over a 0.35 s time constant (about 95% slower after 1.05 s).
+    const ANGULAR_RESPONSE=.18,ANGULAR_DAMPING=.35,AUTO_RESPONSE=.13;
+    const ANGULAR_SPEED={pitch:35,roll:42,yaw:50};
+    const ANGULAR_LIMIT={pitch:48,roll:62};
+    function angular(s,axis,target,dt,tau){
+        const key=axis+'Rate',old=s[key],decay=Math.exp(-dt/tau);
+        // Exact integral for a first-order rate response to a constant command.
+        const delta=target*dt+(old-target)*tau*(1-decay);
+        let rate=target+(old-target)*decay;
+        const next=s[axis]+delta;
+        if(axis==='yaw')s.yaw=wrap(next);
+        else {
+            const limit=ANGULAR_LIMIT[axis];
+            s[axis]=clamp(next,-limit,limit);
+            // Do not accumulate angular velocity against the attitude stops.
+            if((next>=limit&&rate>0)||(next<=-limit&&rate<0))rate=0;
+        }
+        s[key]=target===0&&Math.abs(rate)<.02?0:rate;
+    }
+    function manualAttitude(s,dt){
+        for(const k of ['pitch','roll','yaw']){
+            const target=s.input[k]*ANGULAR_SPEED[k];
+            angular(s,k,target,dt,target===0?ANGULAR_DAMPING:ANGULAR_RESPONSE);
+        }
+    }
+    function guidedAttitude(s,k,target,dt){
+        const error=k==='yaw'?wrap(target-s.yaw):target-s[k];
+        const speed=k==='yaw'?35:38;
+        angular(s,k,clamp(error*4.2,-speed,speed),dt,AUTO_RESPONSE);
+    }
     const emptyInput=()=>({pitch:0,roll:0,yaw:0,thrust:0});
     // Fictional terrain, deterministic world coordinates; the surveyed pad is flat.
     function terrain(x,z){
@@ -23,7 +53,8 @@
     }
     function create(autopilot=true){
         return {mode:'ready',autopilot:!!autopilot,altitude:START_ALT,down:185,
-            x:460,z:-330,vx:0,vz:0,pitch:0,roll:0,yaw:0,throttle:.24,
+            x:460,z:-330,vx:0,vz:0,pitch:0,roll:0,yaw:0,
+            pitchRate:0,rollRate:0,yawRate:0,throttle:.24,
             fuel:100,heat:0,peakHeat:0,time:0,accumulator:0,input:emptyInput(),result:null};
     }
     function phase(s){
@@ -52,7 +83,7 @@
     }
     function level(s){
         if(s.mode!=='flying')return false;
-        s.autopilot=false;s.pitch=0;s.roll=0;return true;
+        s.autopilot=false;s.pitch=0;s.roll=0;s.pitchRate=0;s.rollRate=0;return true;
     }
     function targetSpeed(alt){return Math.min(205,Math.sqrt(Math.max(0,alt)*9),Math.max(2.4,2.4+alt*.095));}
     function autoPilot(s,dt,d,drag){
@@ -64,8 +95,8 @@
         const active=s.altitude<ENTRY_ALT?1:.3;
         const desiredRoll=clamp(Math.atan2(ax*c-az*n,GRAVITY)/DEG,-18,18)*active;
         const desiredPitch=clamp(Math.atan2(az*c+ax*n,GRAVITY)/DEG,-18,18)*active;
-        s.roll=toward(s.roll,desiredRoll,38*dt);s.pitch=toward(s.pitch,desiredPitch,38*dt);
-        s.yaw=wrap(s.yaw+clamp(wrap(-s.yaw),-35*dt,35*dt));
+        guidedAttitude(s,'roll',desiredRoll,dt);guidedAttitude(s,'pitch',desiredPitch,dt);
+        guidedAttitude(s,'yaw',0,dt);
         const lift=Math.max(.25,Math.cos(s.pitch*DEG)*Math.cos(s.roll*DEG));
         // Feedback controller for the invented vertical flight model.
         s.throttle=clamp((GRAVITY-drag+(s.down-vTarget)*1.55)/(MAX_THRUST*lift),0,1);
@@ -77,6 +108,7 @@
         const score=landed?Math.max(0,Math.round(1000+5*s.fuel-35*s.down-10*horizontal-offset-3*tilt-2*s.peakHeat)):0;
         s.result={success:landed,reason:why,score,touchdownSpeed:Math.max(0,s.down),horizontal,offset,tilt,fuel:s.fuel,peakHeat:s.peakHeat,time:s.time};
         s.mode=landed?'landed':'failed';s.input=emptyInput();s.throttle=0;
+        s.pitchRate=0;s.rollRate=0;s.yawRate=0;
     }
     function tick(s,dt){
         s.time+=dt;
@@ -85,9 +117,7 @@
         const drag=d*.00062*s.down*Math.abs(s.down);
         if(s.autopilot)autoPilot(s,dt,d,drag);
         else{
-            s.pitch=clamp(s.pitch+s.input.pitch*35*dt,-48,48);
-            s.roll=clamp(s.roll+s.input.roll*42*dt,-62,62);
-            s.yaw=wrap(s.yaw+s.input.yaw*50*dt);
+            manualAttitude(s,dt);
             s.throttle=clamp(s.throttle+s.input.thrust*.42*dt,0,1);
         }
         const thrust=s.fuel>0?MAX_THRUST*s.throttle:0;
@@ -120,5 +150,5 @@
             horizontal:Math.hypot(s.vx,s.vz),offset:Math.hypot(s.x,s.z),
             progress:clamp(1-s.altitude/START_ALT,0,1),phase:phase(s),density:density(s.altitude)};
     }
-    return {START_ALT,ENTRY_ALT,SURFACE_ALT,FINAL_ALT,PAD_RADIUS,GRAVITY,MAX_THRUST,STEP,DEG,clamp,lerp,smooth,wrap,terrain,create,phase,density,planetRadius,start,pause,auto,axis,throttle,level,targetSpeed,advance,telemetry};
+    return {START_ALT,ENTRY_ALT,SURFACE_ALT,FINAL_ALT,PAD_RADIUS,GRAVITY,MAX_THRUST,STEP,DEG,ANGULAR_RESPONSE,ANGULAR_DAMPING,clamp,lerp,smooth,wrap,terrain,create,phase,density,planetRadius,start,pause,auto,axis,throttle,level,targetSpeed,advance,telemetry};
 });

@@ -8,8 +8,8 @@ test('initial manual mode and start are supported',()=>{const s=E.create(false);
 test('planet apparent radius increases as altitude decreases',()=>{let old=0;for(let i=E.START_ALT;i>=0;i-=100){const r=E.planetRadius(i);assert.ok(r>old);old=r;}});
 test('correct phase thresholds',()=>{const s=fly();assert.equal(E.phase(s),'ORBITAL APPROACH');s.altitude=7000;assert.equal(E.phase(s),'ATMOSPHERIC ENTRY');s.altitude=2000;assert.equal(E.phase(s),'SURFACE APPROACH');s.altitude=200;assert.equal(E.phase(s),'FINAL DESCENT');});
 test('automatic mission progresses through all phases and lands within limits',()=>{const s=fly(),phases=new Set();for(let i=0;i<160&&s.mode==='flying';i++){phases.add(E.phase(s));E.advance(s,1);}assert.deepEqual([...phases],['ORBITAL APPROACH','ATMOSPHERIC ENTRY','SURFACE APPROACH','FINAL DESCENT']);assert.equal(s.mode,'landed');assert.equal(s.result.success,true);assert.ok(s.result.offset<=E.PAD_RADIUS);assert.ok(s.result.touchdownSpeed<=5.5);assert.ok(s.result.horizontal<=4);assert.ok(s.result.tilt<=12);assert.ok(s.result.peakHeat>10&&s.result.peakHeat<100);assert.ok(s.fuel>30&&s.fuel<100);assert.ok(s.result.score>0);});
-test('fixed simulation step is independent of render intervals',()=>{const a=fly(),b=fly();E.advance(a,12);for(let i=0;i<480;i++)E.advance(b,.025);for(const x of ['altitude','down','x','z','pitch','roll','yaw','fuel','heat','time'])assert.ok(Math.abs(a[x]-b[x])<1e-7,x);});
-test('manual control disengages autopilot',()=>{const s=fly();E.axis(s,'pitch',1);assert.equal(s.autopilot,false);E.advance(s,.5);assert.ok(s.pitch>10);E.axis(s,'pitch',0);const a=s.pitch;E.advance(s,.5);assert.equal(s.pitch,a);});
+test('fixed simulation step is independent of render intervals',()=>{const a=fly(),b=fly();E.advance(a,12);for(let i=0;i<480;i++)E.advance(b,.025);for(const x of ['altitude','down','x','z','pitch','roll','yaw','pitchRate','rollRate','yawRate','fuel','heat','time'])assert.ok(Math.abs(a[x]-b[x])<1e-7,x);});
+test('manual control disengages autopilot',()=>{const s=fly();E.axis(s,'pitch',1);assert.equal(s.autopilot,false);E.advance(s,.5);assert.ok(s.pitch>10);E.axis(s,'pitch',0);const a=s.pitch,rate=s.pitchRate;E.advance(s,.5);assert.ok(s.pitch>a);assert.ok(s.pitchRate>0&&s.pitchRate<rate);});
 test('pitch roll and yaw are independently controllable',()=>{const s=fly(false);E.axis(s,'pitch',1);E.axis(s,'roll',-1);E.axis(s,'yaw',1);E.advance(s,1);assert.ok(s.pitch>0&&s.roll<0&&s.yaw>0);});
 test('manual pitch and roll change physical horizontal velocity',()=>{const s=fly(false);E.throttle(s,.75);E.axis(s,'pitch',1);E.axis(s,'roll',1);E.advance(s,1);assert.ok(s.vx>0&&s.vz>0);});
 test('yaw rotates horizontal thrust in world coordinates',()=>{const a=fly(false),b=fly(false);for(const s of [a,b]){s.pitch=20;E.throttle(s,.7);}b.yaw=90;E.advance(a,1);E.advance(b,1);assert.ok(a.vz>2&&Math.abs(a.vx)<1e-6);assert.ok(b.vx>2&&Math.abs(b.vz)<1e-6);});
@@ -29,3 +29,50 @@ test('terrain is deterministic, flat within pad, and rugged outside',()=>{assert
 test('telemetry progress is bounded and altitude is above ground',()=>{const s=fly();assert.ok(E.telemetry(s).altitude<E.START_ALT);finish(s);const t=E.telemetry(s);assert.equal(t.altitude,0);assert.equal(t.progress,1);});
 test('completed mission is immutable under further steps or inputs',()=>{const s=finish(nearGround());const a=JSON.stringify(s);E.advance(s,20);E.axis(s,'yaw',1);E.throttle(s,1);E.auto(s,true);E.level(s);assert.equal(JSON.stringify(s),a);});
 test('invalid time and control values are ignored',()=>{const s=fly(),a=JSON.stringify(s);for(const v of [NaN,Infinity,-1])E.advance(s,v);assert.equal(E.axis(s,'pitch',NaN),false);assert.equal(E.axis(s,'bad',1),false);assert.equal(E.throttle(s,NaN),false);assert.equal(JSON.stringify(s),a);});
+
+test('each rotational axis accelerates smoothly then coasts after release',()=>{
+    for(const axis of ['pitch','roll','yaw']){
+        const s=fly(false),key=axis+'Rate';
+        E.axis(s,axis,1);E.advance(s,.05);const early=s[key];E.advance(s,.3);
+        assert.ok(early>0&&s[key]>early,axis);
+        const rate=s[key],angle=s[axis];E.axis(s,axis,0);E.advance(s,.2);
+        assert.ok(s[axis]>angle&&s[key]>0&&s[key]<rate,axis);
+        E.advance(s,2.4);assert.ok(Math.abs(s[key])<.04,axis);
+    }
+});
+test('rotational damping reduces free angular speed exponentially at the expected time scale',()=>{
+    const s=fly(false);E.axis(s,'yaw',1);E.advance(s,.5);const v=s.yawRate;
+    E.axis(s,'yaw',0);E.advance(s,.35);assert.ok(Math.abs(s.yawRate/v-Math.exp(-1))<1e-6);
+});
+test('opposite input brakes before reversing angular direction',()=>{
+    const s=fly(false);E.axis(s,'roll',1);E.advance(s,.45);
+    const v=s.rollRate;E.axis(s,'roll',-1);E.advance(s,.04);
+    assert.ok(s.rollRate>0&&s.rollRate<v);
+    E.advance(s,.4);assert.ok(s.rollRate<0);
+});
+test('pitch and roll stops discard outward rotational velocity',()=>{
+    const s=fly(false);for(const axis of ['pitch','roll'])E.axis(s,axis,1);E.advance(s,4);
+    assert.equal(s.pitch,48);assert.equal(s.roll,62);assert.equal(s.pitchRate,0);assert.equal(s.rollRate,0);
+    E.axis(s,'pitch',-1);E.axis(s,'roll',-1);E.advance(s,.1);
+    assert.ok(s.pitch<48&&s.roll<62);
+});
+test('yaw wraps continuously without losing angular velocity',()=>{
+    const s=fly(false);s.yaw=179;s.yawRate=40;E.axis(s,'yaw',1);E.advance(s,.1);
+    assert.ok(s.yaw< -175&&s.yaw> -180);assert.ok(s.yawRate>40);
+});
+test('level assist stops residual pitch and roll rotation but leaves yaw alone',()=>{
+    const s=fly(false);for(const axis of ['pitch','roll','yaw'])E.axis(s,axis,1);E.advance(s,.35);
+    const yaw=s.yaw,rate=s.yawRate;E.level(s);
+    assert.equal(s.pitch,0);assert.equal(s.roll,0);assert.equal(s.pitchRate,0);assert.equal(s.rollRate,0);assert.equal(s.yaw,yaw);assert.equal(s.yawRate,rate);
+});
+test('autopilot takeover preserves instantaneous angular velocity',()=>{
+    const s=fly(false);E.axis(s,'yaw',1);E.advance(s,.4);const v=s.yawRate;
+    E.auto(s,true);assert.equal(s.yawRate,v);E.advance(s,E.STEP);assert.ok(s.yawRate<v&&s.yawRate>0);
+    finish(s);assert.equal(s.mode,'landed');
+});
+test('free rotation is deterministic across frame partitions',()=>{
+    const a=fly(false),b=fly(false);
+    for(const s of [a,b]){E.axis(s,'yaw',1);E.advance(s,.5);E.axis(s,'yaw',0);}
+    E.advance(a,1);for(let i=0;i<100;i++)E.advance(b,.01);
+    assert.ok(Math.abs(a.yaw-b.yaw)<1e-8);assert.ok(Math.abs(a.yawRate-b.yawRate)<1e-8);
+});

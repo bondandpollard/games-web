@@ -14,7 +14,7 @@ Fly from orbital approach to a safe touchdown in landing zone LZ-01. This is a s
 4. **Final descent:** the view transitions towards the ground. Reduce vertical and lateral speed and keep the craft level.
 5. **Touchdown:** receive a landing assessment. A successful landing ends the mission and reveals the surface horizon.
 
-Autopilot is engaged by default but can be disengaged at any time by manual controls or the autopilot switch. It controls attitude, thrust and lateral position to attempt a safe touchdown. It is not invulnerable and cannot guarantee recovery from an arbitrary unsafe flight state.
+Autopilot is engaged by default but can be disengaged at any time by manual controls or the autopilot switch. It controls attitude, thrust and lateral position to attempt a safe touchdown, using the same angular-rate state rather than snapping the attitude when engaged. It is not invulnerable and cannot guarantee recovery from an arbitrary unsafe flight state.
 
 ## Controls
 
@@ -29,7 +29,7 @@ Autopilot is engaged by default but can be disengaged at any time by manual cont
 | Start / pause / resume | Space | Start descent / Pause / Resume |
 | Full screen | F | Full screen |
 
-Manual angular input changes the craft's attitude, which persists when the input is released; thrust applied at an angle changes the horizontal flight state and reduces vertical lift. Yaw rotates horizontal thrust into world coordinates. Multiple touch inputs can be held simultaneously. Reset restores the initial mission. Inactive or hidden pages pause the flight. Use 1× time for manual flying or 2×/4× to shorten an automatic descent. Guidance and CRT scanlines may be toggled.
+Manual angular input gradually accelerates pitch, roll and yaw. Releasing a control lets its angular velocity decay exponentially, so the ship continues rotating briefly before settling at its new attitude. Opposite input brakes and then reverses the rotation. The manual response time constant is 0.18 seconds, and free rotation uses a 0.35-second damping time constant (approximately 95% speed reduction after 1.05 seconds). Z is an explicit level assist that immediately zeroes pitch and roll and their rotational rates. Thrust applied at an angle changes the horizontal flight state and reduces vertical lift. Yaw rotates horizontal thrust into world coordinates. Multiple touch inputs can be held simultaneously. Reset restores the initial mission. Inactive or hidden pages pause the flight. Use 1× time for manual flying or 2×/4× to shorten an automatic descent. Guidance and CRT scanlines may be toggled.
 
 ## Landing assessment
 
@@ -58,6 +58,6 @@ node --test test/test_orbital_descent.js test/test_orbital_mission.js test/test_
 node --test test/*.js
 ```
 
-The original 16 tests verify animation timing, telemetry, clipping and geometry. The 26 mission tests cover fixed-step dynamics, phase progression, attitude controls, thrust and fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Eight controller tests exercise the keyboard mapping, arrow-key aliases, independent simultaneous inputs, release, the P autopilot toggle and pause in a simulated DOM. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
+The original 16 tests verify animation timing, telemetry, clipping and geometry. The 34 mission tests cover fixed-step dynamics, phase progression, attitude controls, angular momentum and damping, thrust and fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Eight controller tests exercise the keyboard mapping, arrow-key aliases, independent simultaneous inputs, release, the P autopilot toggle and pause in a simulated DOM. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
 
 MIT — Bond & Pollard Ltd, 2026 (original implementation only).
