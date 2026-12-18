@@ -129,3 +129,49 @@ test('later gardens add beetles up to four and preserve score and hearts',()=>{
 test('event queue is consumable without changing score',()=>{
     const g=game();assert.deepEqual(E.drainEvents(g),['start']);assert.deepEqual(E.drainEvents(g),[]);assert.equal(g.score,0);
 });
+
+test('8-bit Arcade mode adds dense original berry trails without changing maze connectivity',()=>{
+    for(let seed=1;seed<=20;seed++){
+        const g=E.createGame(seed,{variant:'arcade',pace:'normal'});
+        assert.equal(g.variant,'arcade');assert.equal(g.berries,72);assert.equal(g.totalBerries,72);
+        const ds=E.distances(g.grid,E.START);
+        assert.ok([...g.items.keys()].every(k=>ds[k]>0));
+        const reserved=[E.key(g.exit.x,g.exit.y),...g.spawns.map(s=>E.key(s.x,s.y)),E.key(1,1)];
+        assert.ok(reserved.every(k=>!g.items.has(k)));
+        assert.equal([...g.items.values()].filter(t=>t==='mint').length,2);
+        assert.equal([...g.items.values()].filter(t=>t==='spark').length,2);
+    }
+});
+test('Garden mode retains the exact original sparse berry and timing behaviour',()=>{
+    const a=E.createGame(42),b=E.createGame(42,{variant:'garden',pace:'normal'});
+    assert.deepEqual(a.grid,b.grid);assert.deepEqual(a.items,b.items);assert.equal(b.berries,24);
+    assert.equal(b.playerInterval,E.PLAYER_INTERVAL);assert.equal(b.berryPoints,20);
+});
+test('gentle pace lengthens player, boost and enemy intervals in both styles',()=>{
+    for(const variant of ['arcade','garden']){
+        const a=E.createGame(42,{variant,pace:'normal'}),b=E.createGame(42,{variant,pace:'gentle'});
+        assert.equal(b.pace,'gentle');assert.ok(b.playerInterval>a.playerInterval);
+        assert.ok(b.boostInterval>a.boostInterval);assert.ok(b.enemies.every((e,i)=>e.interval>a.enemies[i].interval));
+        assert.deepEqual(a.items,b.items);
+        E.start(b);E.advance(b,.05);assert.equal(b.player.interval,b.playerInterval);
+    }
+});
+test('Arcade berries use ten points and cannot be collected twice',()=>{
+    const g=E.createGame(12,{variant:'arcade'});E.start(g);g.enemies=[];
+    const n=E.neighbours(g.grid,g.player)[0];g.items.set(E.key(n.x,n.y),'berry');
+    E.setDirection(g,n.dir);E.advance(g,.02);assert.equal(g.score,10);assert.equal(g.berries,71);
+    assert.equal(g.items.has(E.key(n.x,n.y)),false);
+});
+test('selected pace and variant persist across new gardens',()=>{
+    const g=E.createGame(33,{variant:'arcade',pace:'gentle'});g.mode='cleared';g.score=500;g.lives=2;
+    E.start(g);assert.equal(g.level,2);assert.equal(g.variant,'arcade');assert.equal(g.pace,'gentle');
+    assert.equal(g.berries,74);assert.equal(g.score,500);assert.equal(g.lives,2);
+});
+test('Arcade dense placements remain bounded and distinct at later levels',()=>{
+    for(const level of [10,50,200]){
+        const random=E.randomSeed(71),grid=E.createMaze(random,level),p=E.place(grid,random,level,'arcade');
+        assert.ok([...p.items.values()].filter(v=>v==='berry').length<=100);
+        const ks=[...p.items.keys(),...p.spawns.map(s=>E.key(s.x,s.y)),E.key(p.exit.x,p.exit.y),E.key(1,1)];
+        assert.equal(new Set(ks).size,ks.length);
+    }
+});

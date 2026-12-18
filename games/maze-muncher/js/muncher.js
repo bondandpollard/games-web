@@ -2,14 +2,23 @@
     'use strict';
     const E=window.MazeMuncher,$=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d');
     const S=40,W=E.COLS*S,H=E.ROWS*S;
-    let game=E.createGame(), modeShown='', statusShown='', best=0, last=0, sound=false,audio=null,touchStart=null;
-    const storageKey='maze-muncher-best-v1';
-    try{best=Math.max(0,Number(localStorage.getItem(storageKey))||0);}catch(_){}
+    let game=E.createGame(undefined,{variant:'arcade',pace:'normal'}), modeShown='', statusShown='', best=0, last=0, sound=false,audio=null,touchStart=null;
+    // Preserve the existing Garden/Normal high score; keep other modes separate.
+    const storageKey=()=>game.variant==='garden'&&game.pace==='normal'
+        ?'maze-muncher-best-v1':'maze-muncher-best-v2-'+game.variant+'-'+game.pace;
+    function readBest(){try{best=Math.max(0,Number(localStorage.getItem(storageKey()))||0);}catch(_){best=0;}}
+    readBest();
     const palettes=[
         {path:'#18372b',floor:'#224335',wall:'#32604a',highlight:'#59906a',shadow:'#204434',dot:'#91bb74'},
         {path:'#222a46',floor:'#303753',wall:'#424b78',highlight:'#6c79b1',shadow:'#303859',dot:'#b1b4e4'},
         {path:'#363124',floor:'#423c2c',wall:'#695a3a',highlight:'#a6935f',shadow:'#514833',dot:'#d6be72'},
         {path:'#342e41',floor:'#40354a',wall:'#67485f',highlight:'#a86d88',shadow:'#51384a',dot:'#d99cb1'}
+    ];
+    const arcadePalettes=[
+        {path:'#070a15',wall:'#211b42',edge:'#a290fc',shadow:'#4d3d84'},
+        {path:'#061416',wall:'#123a3c',edge:'#6ee6ce',shadow:'#266567'},
+        {path:'#150b16',wall:'#44223a',edge:'#ff95af',shadow:'#873959'},
+        {path:'#101508',wall:'#303b19',edge:'#c7ef77',shadow:'#586c32'}
     ];
     let boardCache=null,boardGrid=null;
     const fmt=n=>String(Math.max(0,Math.floor(n))).padStart(6,'0');
@@ -35,9 +44,88 @@
     function leaf(c,x,y,size,rot,colour){
         c.save();c.translate(x,y);c.rotate(rot);ellipse(c,0,-size*.35,size*.35,size*.65,colour);c.restore();
     }
+    function makeArcadeBoard(c){
+        const pal=arcadePalettes[(game.level-1)%arcadePalettes.length];
+        c.fillStyle=pal.path;c.fillRect(0,0,W,H);
+        function r(x,y,w,h,colour){c.fillStyle=colour;c.fillRect(x,y,w,h);}
+        for(let y=0;y<E.ROWS;y++)for(let x=0;x<E.COLS;x++){
+            if(game.grid[y][x]===0)continue;
+            const X=x*S,Y=y*S;r(X,Y,S,S,pal.wall);
+            // Draw the maze's actual contours, not a copied tile or map.
+            if(E.open(game.grid,x-1,y)){r(X,Y,3,S,pal.edge);r(X+3,Y,2,S,pal.shadow);}
+            if(E.open(game.grid,x+1,y)){r(X+S-3,Y,3,S,pal.edge);r(X+S-5,Y,2,S,pal.shadow);}
+            if(E.open(game.grid,x,y-1)){r(X,Y,S,3,pal.edge);r(X,Y+3,S,2,pal.shadow);}
+            if(E.open(game.grid,x,y+1)){r(X,Y+S-3,S,3,pal.edge);r(X,Y+S-5,S,2,pal.shadow);}
+        }
+        c.strokeStyle=pal.edge;c.lineWidth=3;c.strokeRect(3,3,W-6,H-6);
+    }
+    // Hand-authored pixel sprites. Muncher has mint-coloured ears, cheeks and shoes.
+    const pixelMuncher=[
+        '..gg....gg..',
+        '.glg....glg.',
+        '..gggggggg..',
+        '.gwwggwwggg.',
+        '.gwbggwbggg.',
+        'gggggggggggg',
+        'ggpgyygypggg',
+        '.ggyyyyyygg.',
+        '.gggyyygggg.',
+        '..gggggggg..',
+        '.oo......oo.',
+        '.oo......oo.'
+    ];
+    const pixelBeetle=[
+        '.....a......',
+        '.....a......',
+        '...aaaaaa...',
+        '..ahhhhhha..',
+        '.ahwhwhwhha.',
+        'aalhlhlhlaaa',
+        '..aaaaaaad..',
+        'a.aaaddaad.a',
+        '.aaadddaaaa.',
+        'a..aaaaaa..a',
+        '..aa....aa..',
+        '.aa......aa.'
+    ];
+    function pixels(rows,palette,x,y,scale=3){
+        const X=Math.round(x-rows[0].length*scale/2),Y=Math.round(y-rows.length*scale/2);
+        rows.forEach((row,i)=>[...row].forEach((ch,j)=>{
+            if(palette[ch]){ctx.fillStyle=palette[ch];ctx.fillRect(X+j*scale,Y+i*scale,scale,scale);}
+        }));
+    }
+    function arcadeBerry(x,y){
+        pixels(['..gg.','...g.','.oooo','oyooo','.ooo.','..o..'],
+            {g:'#acec9d',o:'#ffbc69',y:'#fff1b9'},x,y,2);
+    }
+    function arcadeMint(x,y){
+        pixels(['...m...','..mmm..','.mwmwm.','mmwwwmm','.mwmwm.','..mmm..','...m...'],
+            {m:'#79e9ef',w:'#e8fffd'},x,y,3);
+    }
+    function arcadeSpark(x,y){
+        pixels(['...y...','...y...','..yyy..','yywywyy','..yyy..','..y.y..','.y...y.'],
+            {y:'#ffd65f',w:'#fff7ce'},x,y,3);
+    }
+    function arcadeMuncher(){
+        const p=E.position(game.player),x=(p.x+.5)*S,y=(p.y+.5)*S;
+        ctx.save();
+        if(game.grace>0&&Math.floor(game.grace*9)%2===0)ctx.globalAlpha=.45;
+        if(game.boost>0){ctx.strokeStyle='#ffe293';ctx.lineWidth=2;ctx.strokeRect(Math.round(x-18),Math.round(y-18),36,36);}
+        pixels(pixelMuncher,{g:'#65e8ad',l:'#bbffe0',w:'#fffbe9',b:'#172a33',p:'#ff9fbe',y:'#b3f4b4',o:'#ffb56c'},x,y);
+        ctx.restore();
+    }
+    function arcadeBeetle(e){
+        const p=E.position(e),x=(p.x+.5)*S,y=(p.y+.5)*S;
+        const colour=game.freeze>0?'#73d9ef':['#ff787f','#c5a4ff','#ffd06d','#67cdeb'][e.index];
+        const shade=game.freeze>0?'#36799c':['#8c365a','#6e50a7','#9c653e','#275a99'][e.index];
+        if(game.freeze>0){ctx.strokeStyle='#8af4fc';ctx.lineWidth=1;ctx.strokeRect(Math.round(x-19),Math.round(y-19),38,38);}
+        pixels(pixelBeetle,{a:colour,d:shade,h:'#263047',w:'#faffec',l:'#7e8d99'},x,y);
+    }
     function makeBoard(){
         boardGrid=game.grid;boardCache=document.createElement('canvas');boardCache.width=W;boardCache.height=H;
-        const c=boardCache.getContext('2d'),pal=palettes[(game.level-1)%palettes.length];
+        const c=boardCache.getContext('2d');
+        if(game.variant==='arcade'){makeArcadeBoard(c);return;}
+        const pal=palettes[(game.level-1)%palettes.length];
         c.fillStyle=pal.path;c.fillRect(0,0,W,H);
         const rand=E.randomSeed(game.seed+game.level*491);
         for(let y=0;y<E.ROWS;y++)for(let x=0;x<E.COLS;x++){
@@ -139,16 +227,19 @@
         if(boardGrid!==game.grid)makeBoard();
         ctx.drawImage(boardCache,0,0);
         gate();
+        const classic=game.variant==='arcade';
         for(const [k,type] of game.items){
             const p=E.pos(k),x=(p.x+.5)*S,y=(p.y+.5)*S;
-            if(type==='berry')berry(x,y);else if(type==='mint')mint(x,y);else spark(x,y);
+            if(type==='berry')(classic?arcadeBerry:berry)(x,y);else if(type==='mint')(classic?arcadeMint:mint)(x,y);else (classic?arcadeSpark:spark)(x,y);
         }
-        game.enemies.forEach(beetle);muncher();
+        game.enemies.forEach(classic?arcadeBeetle:beetle);(classic?arcadeMuncher:muncher)();
     }
     function status(t){if(t!==statusShown){statusShown=t;$('status').textContent=t;}}
-    function overlay(title,text,button){$('message-title').textContent=title;$('message-text').textContent=text;$('primary').textContent=button;}
+    function overlay(title,text,button,options=false){$('message-title').textContent=title;$('message-text').textContent=text;$('primary').textContent=button;$('options').hidden=!options;}
     function updateHud(){
-        if(game.score>best){best=game.score;try{localStorage.setItem(storageKey,String(best));}catch(_){}}
+        if(game.score>best){best=game.score;try{localStorage.setItem(storageKey(),String(best));}catch(_){}}
+        $('cabinet').classList.toggle('arcade',game.variant==='arcade');
+        $('berry-points').textContent=game.berryPoints;
         $('score').textContent=fmt(game.score);$('best').textContent=fmt(best);$('level').textContent=game.level;
         $('berries').textContent=game.berries+' / '+game.totalBerries;
         $('lives').textContent='♥'.repeat(game.lives)+'♡'.repeat(3-game.lives);$('lives').setAttribute('aria-label',game.lives+' hearts');
@@ -158,11 +249,12 @@
             modeShown=game.mode;const playing=game.mode==='playing',paused=game.mode==='paused';
             $('pause').textContent=paused?'Resume':'Pause';$('pause').disabled=!playing&&!paused;$('restart').disabled=game.mode==='ready';
             $('overlay').hidden=playing;
-            if(game.mode==='ready'){overlay('MAZE MUNCHER','A garden full of delicious berries. But the beetle bots are on patrol!','Start game');status('Ready — press Start game or Enter.');}
+            $('options').hidden=game.mode!=='ready'&&game.mode!=='over';
+            if(game.mode==='ready'){overlay('MAZE MUNCHER','Follow the trails of berries, dodge the beetle bots and unlock the gate.','Start game',true);status('Ready — choose the game style and pace.');}
             else if(playing){status(game.garden+' · '+(game.berries?'Collect every berry.':'The gate is open!'));}
             else if(paused){overlay('GAME PAUSED','Muncher is taking a little break.','Resume');status('Paused — press P or Resume.');}
             else if(game.mode==='cleared'){overlay('GARDEN COMPLETE!','All berries found! Bonus: '+game.bonus+' points. A new garden awaits.','Next garden');status('Garden '+game.level+' completed.');}
-            else if(game.mode==='over'){overlay('GAME OVER','Score: '+game.score.toLocaleString('en-GB')+' · Garden '+game.level,'Play again');status('Game over — press Enter or Play again.');}
+            else if(game.mode==='over'){overlay('GAME OVER','Score: '+game.score.toLocaleString('en-GB')+' · Garden '+game.level,'Play again',true);status('Game over — press Enter or Play again.');}
         }
     }
     function wakeAudio(){if(!sound)return;try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(_){}}
@@ -170,17 +262,18 @@
         if(!sound)return;
         const f={berry:[480,720,.065],mint:[680,1040,.14],spark:[420,880,.17],exit:[520,960,.19],hit:[180,80,.24],start:[300,570,.12],clear:[540,1080,.23],over:[230,90,.3]}[type];
         if(!f)return;try{if(!audio)wakeAudio();if(!audio||audio.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
-            o.type=type==='hit'?'triangle':'sine';o.frequency.setValueAtTime(f[0],now);o.frequency.exponentialRampToValueAtTime(f[1],now+f[2]);
-            g.gain.setValueAtTime(.07,now);g.gain.exponentialRampToValueAtTime(.001,now+f[2]);o.connect(g).connect(audio.destination);o.start(now);o.stop(now+f[2]+.02);
+            o.type=game.variant==='arcade'?'square':type==='hit'?'triangle':'sine';o.frequency.setValueAtTime(f[0],now);o.frequency.exponentialRampToValueAtTime(f[1],now+f[2]);
+            g.gain.setValueAtTime(game.variant==='arcade'?.025:.07,now);g.gain.exponentialRampToValueAtTime(.001,now+f[2]);o.connect(g).connect(audio.destination);o.start(now);o.stop(now+f[2]+.02);
         }catch(_){}
     }
-    function restart(){game=E.createGame();E.start(game);canvas.focus({preventScroll:true});updateHud();}
-    function primary(){wakeAudio();if(game.mode==='over')restart();else if(game.mode==='paused')E.pause(game);else E.start(game);canvas.focus({preventScroll:true});updateHud();}
+    function chosen(){return{variant:$('variant').value,pace:$('pace').value};}
+    function restart(options={variant:game.variant,pace:game.pace}){game=E.createGame(undefined,options);readBest();E.start(game);canvas.focus({preventScroll:true});updateHud();}
+    function primary(){wakeAudio();if(game.mode==='ready'||game.mode==='over')restart(chosen());else if(game.mode==='paused')E.pause(game);else E.start(game);canvas.focus({preventScroll:true});updateHud();}
     function pause(){if(E.pause(game)){updateHud();if(game.mode==='playing')canvas.focus({preventScroll:true});}}
-    const keymap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+    const keymap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'left',KeyX:'right'};
     function direct(dir){wakeAudio();E.setDirection(game,dir);}
     window.addEventListener('keydown',ev=>{
-        if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+        if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.tagName==='SELECT')return;
         if(keymap[ev.code]&&game.mode==='playing'){ev.preventDefault();direct(keymap[ev.code]);}
         else if(!ev.repeat&&(ev.code==='KeyP'||ev.code==='Escape')){ev.preventDefault();pause();}
         else if(!ev.repeat&&(ev.code==='Enter'||ev.code==='Space')&&game.mode!=='playing'&&ev.target.tagName!=='BUTTON'&&ev.target.tagName!=='A'){ev.preventDefault();primary();}
@@ -204,6 +297,7 @@
     function autoPause(){touchStart=null;if(game.mode==='playing')pause();}
     window.addEventListener('blur',autoPause);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();});
     $('primary').addEventListener('click',primary);$('pause').addEventListener('click',pause);
+    for(const id of ['variant','pace'])$(id).addEventListener('change',()=>{if(game.mode==='ready'){game=E.createGame(game.seed,chosen());readBest();updateHud();}});
     $('restart').addEventListener('click',()=>{if(game.mode!=='playing'||window.confirm('Start a new garden game?'))restart();});
     $('sound').addEventListener('click',()=>{sound=!sound;$('sound').setAttribute('aria-pressed',String(sound));$('sound').textContent='Sound: '+(sound?'on':'off');wakeAudio();if(sound)beep('start');});
     const full=$('fullscreen'),cabinet=$('cabinet');

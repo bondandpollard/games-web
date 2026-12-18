@@ -1,14 +1,25 @@
 # Maze Muncher
 
-An original garden maze-chase game for the Retro Arcade. Explore changing garden mazes, collect berries, dodge curious beetle bots and find the gate. Graphics, characters, mazes, sounds and game engine are original to this project.
+An original maze-chase game for the Retro Arcade. Explore changing mazes, collect berries, dodge curious beetle bots and find the gate. Graphics, characters, mazes, sounds and game engine are original to this project.
 
 Play using the [Retro Arcade](../../index.html) or open [index.html](index.html) directly in a modern browser. No server, installation, network access or third-party runtime dependencies are required.
+
+## Game styles and pace
+
+Choose either style before starting or replaying:
+
+| Style | Description |
+| --- | --- |
+| **8-bit Arcade (default)** | High-contrast maze contours, chunky original pixel sprites, square-wave sounds and dense trails of 72 small berries in the first level. Berries are worth 10 points each. |
+| **Original Garden** | Keeps the original decorative garden graphics, sparse layout of 24 berries in the first level, 20-point berries and original Normal timing. |
+
+Normal Arcade movement is slightly slower than the initial Garden implementation. Gentle pace is available for both styles: Muncher moves approximately 29% slower than Normal, and the beetle bots also slow down. Separate local high scores are kept per style and pace. The original Garden/Normal high score is preserved.
 
 ## Controls
 
 | Action | Input |
 | --- | --- |
-| Movement | Arrow keys, WASD, on-screen direction buttons or swipe on the playfield |
+| Movement | Arrow keys, WASD, Z/X for left/right, direction buttons or swipe on the playfield |
 | Start / next garden / replay | Enter or the on-screen button |
 | Pause / resume | P, Escape or Pause / Resume |
 | Restart | Restart button |
@@ -19,21 +30,21 @@ Muncher continues in the last valid direction until a wall blocks the way. Queue
 
 ## Rules
 
-- Each game begins with three hearts. The first garden contains 24 berries and two beetle bots.
-- Berries earn 20 points each. Collect them all to unlock the garden gate.
-- Cyan mints award 50 points, freeze the beetles and make contact harmless for six seconds.
+- Each game begins with three hearts and two beetle bots in the first maze.
+- Collect every berry to unlock the garden gate.
+- Cyan mints award 50 points, freeze beetles and make contact harmless for six seconds.
 - Golden sparks award 40 points and provide five seconds of faster movement.
 - Contact with a moving beetle costs one heart. Muncher returns to the starting tile with a brief period of protection but retains all collected items and points.
-- Reach the open gate to clear the garden. The bonus is 100 points per remaining heart plus 50 points per completed garden number.
-- Newly generated gardens increase the number of berries, the beetles' speed and the number of beetles (up to four). The four original visual palettes cycle.
+- Reach the open gate to clear the garden. The bonus is 100 points per remaining heart plus 50 points per completed level number.
+- Newly generated mazes increase the number of berries, the beetles' speed and the number of beetles (up to four). The original visual palettes cycle.
 - Local high scores are retained where browser storage is available.
 
 ## Technical design
 
-The maze is a seeded depth-first carved rectangular grid with additional connecting corridors to form loops. A breadth-first distance map verifies reachability and helps place the gate, power-ups and distant beetle starting positions. The beetles mix route-following, imperfect pursuit, turn prediction and wandering. A bounded simulation timestep separates game rules from the Canvas renderer.
+The maze is a seeded depth-first carved rectangular grid with additional connecting corridors to form loops. A breadth-first distance map verifies reachability and helps place the gate, power-ups and distant beetle starting positions. The Arcade layout prioritises corridor cells for denser berry trails, while keeping start, exit, enemies and items distinct. Beetles mix route-following, imperfect pursuit, turn prediction and wandering.
 
-- `js/muncher-engine.js`: maze generation, deterministic simulation, pickup and collision rules, beetle navigation.
-- `js/muncher.js`: Canvas graphics, input, score persistence and synthesised sound.
+- `js/muncher-engine.js`: maze generation, deterministic simulation, variant and pace rules, pickup and collision rules, beetle navigation.
+- `js/muncher.js`: original pixel-art and garden Canvas renderers, input, mode-specific score persistence and synthesised sound.
 - `css/muncher.css`: responsive layout, touch direction pad and fullscreen presentation.
 
 Run from the repository root:
@@ -43,11 +54,11 @@ node --test test/test_maze_muncher.js
 node --test test/*.js
 ```
 
-All 21 new engine tests passed in Node.js, including connectivity across 25 seeds and placement across multiple levels. A separate local Node Canvas integration check executed the actual renderer and simulated keyboard, direction-pad and swipe events, score persistence, pause, restart and lost focus. The menu artwork is captured from the actual game renderer. Live browser rendering, physical touchscreen control, fullscreen and audible sound still need manual acceptance.
+All 27 Maze Muncher engine tests passed in Node.js, including the previous 21 Garden tests and six new variant, pacing, placement and scoring tests. A local Canvas integration check exercised both renderers, style and pace selection, mode-specific storage (including the previous Garden score), input, pause/resume and restart. The arcade menu artwork is a capture of the actual 8-bit renderer. Live browser, physical touchscreen, fullscreen, extended playtesting and audible sound still await acceptance.
 
 ## Historical inspiration
 
-Maze-chase games were an important part of early home computing. The Acorn Electron had Acornsoft's Snapper (1983), associated with Jonathan Griffiths, as documented by the [Centre for Computing History](https://www.computinghistory.org.uk/det/36915/Snapper-%28ROM%29/). That game and the wider genre prompted this new project. Maze Muncher is not a port, copy, emulation or recreation of Snapper or Pac-Man. No original commercial tape data, machine code, mazes, character designs or other assets are included.
+Maze-chase games were an important part of early home computing. The Acorn Electron had Acornsoft's Snapper (1983), associated with Jonathan Griffiths, as documented by the [Centre for Computing History](https://www.computinghistory.org.uk/det/36915/Snapper-%28ROM%29/). That game and the wider genre prompted this new project, including the new 8-bit presentation. Maze Muncher is not a port, copy, emulation or recreation of Snapper or Pac-Man. The engine, characters, generated maps, pickups, gate and artwork are original. No original commercial tape data, machine code, mazes, character designs or assets are included.
 
 ## Licence
 

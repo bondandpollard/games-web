@@ -66,7 +66,7 @@
     function actor(p,interval) {
         return {x:p.x,y:p.y,fromX:p.x,fromY:p.y,age:interval,interval,dir:null};
     }
-    function place(grid,random,level) {
+    function place(grid,random,level,variant='garden') {
         const ds=distances(grid,START);
         const cells=[];
         for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(open(grid,x,y))cells.push({x,y,d:ds[key(x,y)]});
@@ -95,12 +95,26 @@
         add(pick(p=>p.d>=12),'mint');
         add(pick(p=>p.d>=8),'spark');
         add(pick(p=>p.d>=8),'spark');
-        for(let i=0;i<Math.min(40,22+level*2);i++)add(pick(p=>p.d>=2),'berry');
+        if(variant==='arcade'){
+            // Denser original trail layout; connectors get priority, then rooms.
+            const count=Math.min(100,70+level*2,cells.length-used.size);
+            for(let i=0;i<count;i++){
+                const preferConnector=i<Math.floor(count*.7);
+                add(pick(p=>p.d>=2&&(!preferConnector||(p.x%2!==p.y%2))),'berry');
+            }
+        }else{
+            for(let i=0;i<Math.min(40,22+level*2);i++)add(pick(p=>p.d>=2),'berry');
+        }
         return {exit,spawns,items};
     }
-    function createGame(seed=(Date.now()>>>0)) {
+    function createGame(seed=(Date.now()>>>0),options={}) {
         const random=randomSeed(seed);
-        const g={seed:seed>>>0,random,mode:'ready',level:0,score:0,lives:3,grid:null,
+        const variant=options.variant==='arcade'?'arcade':'garden';
+        const pace=options.pace==='gentle'?'gentle':'normal';
+        const scale=(variant==='arcade'?1.15:1)*(pace==='gentle'?1.4:1);
+        const g={seed:seed>>>0,random,variant,pace,playerInterval:PLAYER_INTERVAL*scale,
+            boostInterval:BOOST_INTERVAL*scale,enemyScale:scale*(pace==='gentle'?1.13:1),
+            berryPoints:variant==='arcade'?10:20,mode:'ready',level:0,score:0,lives:3,grid:null,
             player:null,enemies:[],items:new Map(),exit:null,berries:0,totalBerries:0,
             freeze:0,boost:0,grace:0,queued:null,events:[],elapsed:0,bonus:0,garden:GARDENS[0]};
         setup(g,1);return g;
@@ -108,17 +122,17 @@
     function setup(g,level) {
         g.level=level;g.garden=GARDENS[(level-1)%GARDENS.length];
         g.grid=createMaze(g.random,level);
-        const p=place(g.grid,g.random,level);
+        const p=place(g.grid,g.random,level,g.variant);
         g.exit=p.exit;g.items=p.items;g.spawns=p.spawns;
         g.totalBerries=[...p.items.values()].filter(t=>t==='berry').length;g.berries=g.totalBerries;
         g.freeze=0;g.boost=0;g.grace=0;g.queued=null;g.bonus=0;g.elapsed=0;
         resetActors(g);
     }
     function resetActors(g) {
-        g.player=actor(START,PLAYER_INTERVAL);
+        g.player=actor(START,g.playerInterval);
         const kinds=['Scout','Trickster','Tracker','Rover'];
         g.enemies=g.spawns.map((p,i)=>{
-            const interval=Math.max(.178,.275-(g.level-1)*.009+i*.014);
+            const interval=Math.max(.178,.275-(g.level-1)*.009+i*.014)*g.enemyScale;
             return {...actor(p,interval),kind:kinds[i],index:i,steps:0};
         });
         g.queued=null;
@@ -145,7 +159,7 @@
         const item=g.items.get(k);
         if(!item)return;
         g.items.delete(k);
-        if(item==='berry'){g.berries--;g.score+=20;g.events.push('berry');if(!g.berries)g.events.push('exit');}
+        if(item==='berry'){g.berries--;g.score+=g.berryPoints;g.events.push('berry');if(!g.berries)g.events.push('exit');}
         else if(item==='mint'){g.freeze=FREEZE_TIME;g.score+=50;g.events.push('mint');}
         else if(item==='spark'){g.boost=BOOST_TIME;g.score+=40;g.events.push('spark');}
     }
@@ -182,7 +196,7 @@
     }
     function tick(g,dt) {
         g.elapsed+=dt;g.freeze=Math.max(0,g.freeze-dt);g.boost=Math.max(0,g.boost-dt);g.grace=Math.max(0,g.grace-dt);
-        const p=g.player;p.interval=g.boost>0?BOOST_INTERVAL:PLAYER_INTERVAL;
+        const p=g.player;p.interval=g.boost>0?g.boostInterval:g.playerInterval;
         p.age+=dt;
         if(p.age>=p.interval){
             p.age=0;

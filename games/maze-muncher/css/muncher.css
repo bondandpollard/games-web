@@ -64,3 +64,20 @@ footer{text-align:center;color:#91aa9c;font-size:.75rem}
  .cabinet:fullscreen .play-area{width:min(100%,calc((100dvh - 67px)*1.4 + 156px))}
 }
 @media(max-width:350px) and (orientation:portrait){.controller{grid-template-columns:138px minmax(0,1fr);padding:6px}.direction-pad{max-width:138px}.legend{grid-template-columns:1fr}.power{gap:2px}.game-actions button{font-size:.65rem}}
+
+/* Selection is only shown on the title and game-over panels. */
+.game-options{display:grid;grid-template-columns:1.35fr 1fr;gap:7px;text-align:left;margin:0 0 13px}
+.game-options[hidden]{display:none}
+.game-options label{display:grid;gap:4px;font-size:.73rem;color:#b7d3c5;font-weight:650}
+.game-options select{width:100%;min-width:0;border:1px solid #678d79;border-radius:5px;padding:6px 7px;min-height:35px;background:#26473a;color:var(--ink);font:600 .82rem var(--font)}
+.game-options select:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.legend b{font-weight:inherit}
+.cabinet.arcade .screen{background:#060712}
+.cabinet.arcade canvas{image-rendering:pixelated}
+.cabinet.arcade .hud{background:#18213b}
+.cabinet.arcade .controller{background:#152036}
+.cabinet.arcade .message{background:#101a32f5;border-color:#9a8bd1}
+.cabinet.arcade .metric strong,.cabinet.arcade .message h2{color:#ffdb80}
+.cabinet.arcade .game-options select{background:#243151;border-color:#7374ac}
+@media(max-width:650px){.game-options{gap:5px;margin-bottom:8px}.game-options select{font-size:.74rem;min-height:30px;padding:4px 5px}}
+@media(max-height:600px) and (orientation:landscape){.game-options{margin-bottom:5px;gap:5px}.game-options label{gap:2px;font-size:.65rem}.game-options select{min-height:27px;padding:3px 5px;font-size:.7rem}}
