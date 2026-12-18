@@ -1,47 +1,63 @@
 # Orbital Descent
 
-An original retro-futuristic spacecraft guidance demonstration by Ian Bond / Bond & Pollard Ltd (2026). Inspired by late-1970s cinematic computer graphics, including the planetary approach imagery in *Alien* (1979), and by rectangular flight-path guidance gates used in flight simulation. This is an independently designed display, not a reproduction of the film's interface, imagery or fictional spacecraft. No original film assets are included.
+An original retro-futuristic spacecraft guidance and landing simulator by Ian Bond / Bond & Pollard Ltd (2026). Inspired by late-1970s cinematic computer graphics and rectangular flight-path guidance gates, with original procedural terrain and a fictional planet, Aurelia. This independent implementation contains no original film assets.
 
-## Demo (v0.1)
+[Fly Orbital Descent](https://bondandpollard.github.io/games-web/games/orbital-descent/) · [Original demonstration](https://bondandpollard.github.io/games-web/games/orbital-descent/demo.html)
 
-Open `index.html` in a modern browser, or choose Orbital Descent in Retro Arcade. The application runs entirely locally using HTML, CSS, JavaScript and Canvas 2D, without installation, a network connection or external libraries.
+## Mission
 
-- Watch a fictional spacecraft approach the planet Aurelia through a curved corridor of perspective-projected rectangular gates.
-- Observe the rotating wireframe planet, fictional land outlines, orbit indicator, starfield, heading reticle and numerical telemetry.
-- Pause, resume, step one 1/30-second frame, restart, adjust speed or seek to any point in the loop. Seeking pauses playback. Switch corridor rails, phosphor glow and scanlines on/off.
-- Use full screen, Space to pause/resume and F to toggle full screen when not editing a control. Reduced-motion preferences start paused; hidden tabs do not advance the clock.
+Fly from orbital approach to a safe touchdown in landing zone LZ-01. This is a simplified arcade flight model, not a real orbital or atmospheric simulation or navigation system. It runs locally in modern browsers using HTML, CSS, JavaScript and Canvas 2D, with no external runtime libraries or network services.
 
-The simulated approach takes 60 seconds at 1× speed, followed by a four-second completion display, then repeats. This is an illustrative model, not real orbital mechanics, a landing simulation or a navigation system. The distances, speeds and attitudes are fictional.
+1. **Orbital approach:** the wireframe planet grows as altitude decreases. The guidance display responds to craft attitude.
+2. **Atmospheric entry:** increasing atmospheric resistance and heat load affect the flight. Avoid overheating.
+3. **Surface approach:** descend through the atmosphere to a perspective-rendered rocky landscape. Align with the surveyed landing zone.
+4. **Final descent:** the view transitions towards the ground. Reduce vertical and lateral speed and keep the craft level.
+5. **Touchdown:** receive a landing assessment. A successful landing ends the mission and reveals the surface horizon.
+
+Autopilot is engaged by default but can be disengaged at any time by manual controls or the autopilot switch. It controls attitude, thrust and lateral position to attempt a safe touchdown. It is not invulnerable and cannot guarantee recovery from an arbitrary unsafe flight state.
+
+## Controls
+
+| Control | Keyboard | Touch / mouse |
+| --- | --- | --- |
+| Pitch forwards / backwards | W / S or up / down | Hold pitch + / − |
+| Roll right / left | D / A or right / left | Hold roll + / − |
+| Yaw right / left | E / Q | Hold yaw + / − |
+| Increase / decrease thrust | + / − | Thrust slider |
+| Level pitch and roll | Z | Level |
+| Toggle autopilot | O | Autopilot |
+| Start / pause / resume | Space | Start descent / Pause / Resume |
+| Full screen | F | Full screen |
+
+Manual angular input changes the craft's attitude, which persists when the input is released; thrust applied at an angle changes the horizontal flight state and reduces vertical lift. Yaw rotates horizontal thrust into world coordinates. Multiple touch inputs can be held simultaneously. Reset restores the initial mission. Inactive or hidden pages pause the flight. Use 1× time for manual flying or 2×/4× to shorten an automatic descent. Guidance and CRT scanlines may be toggled.
+
+## Landing assessment
+
+The landing zone has a radius of 65 fictional metres. To land successfully, touch down within that zone at no more than 5.5 m/s downward speed, 4 m/s lateral speed and 12° combined pitch/roll tilt. The mission terminates if the heat load reaches 100%, the ship contacts unsafe terrain, or the mission clock reaches seven minutes. Fuel depletion removes engine thrust.
+
+The final assessment reports vertical and horizontal touchdown speed, offset from landing-zone centre, tilt, remaining fuel, peak heat and score. These values are **invented game units and thresholds**, not real spacecraft guidance or operational parameters.
+
+## Original demonstration
+
+The earlier 60-second deterministic approach and four-second completion loop remains available in `demo.html`. Watch the rotating wireframe planet, curved corridor of gates and simulated telemetry. Pause, resume, step frames, seek, restart or change speed; switch rails, glow and scanlines on or off. Space pauses, F toggles full screen, and reduced-motion preferences start it paused. Its original animation engine, renderer, controller and CSS remain unchanged.
 
 ## Implementation
 
-- `js/descent-engine.js`: pure deterministic animation state, sampled approach phase and telemetry, curved path, gate geometry, perspective projection, spherical rotation and seeded star positions. Range and altitude follow quadratic curves; reported closure and descent rates are their analytical time derivatives. The heading and roll are illustrative functions of progress.
-- `js/descent-renderer.js`: Canvas vector drawing, visible hemisphere grid, procedural terrain, guidance rails and CRT presentation. The planet is a separate visual reference, not physically positioned by the guidance model. Gates are clipped at a near plane and drawn from far to near; near gates expand by perspective division.
-- `js/descent.js`: browser controls, animation scheduling, full screen and telemetry binding.
-- `css/descent.css`: responsive console with a separate telemetry panel.
-
-## Development intentions
-
-Follow Gall's Law: start with a working automatic demonstration and extend it incrementally, preserving the original demo as a selectable mode.
-
-| Phase | Intended features | Status |
-| --- | --- | --- |
-| 1 — Demonstration | Rotating planet, curved guidance tunnel, telemetry, CRT-style display and animation controls | Implemented; user acceptance pending |
-| 2 — Pilot mode | Keyboard and touch input for pitch, yaw and roll; lateral and vertical deviation; controllable closure rate; flight-path marker | Proposed |
-| 3 — Training mode | Gate passage detection, alignment and speed tolerances, scoring, replay and coaching | Proposed |
-| 4 — Approach scenarios | Variable planet and trajectory, orbital insertion versus atmospheric descent, selectable difficulty and display presets | Proposed |
-
-Future pilot controls should update a separately tested craft state rather than changing only the rendered display. Define flight dynamics, coordinate frames, units and gate-passage criteria before introducing scoring. Validate controls and accessibility on desktop and touch devices. A simplified educational flight model is sufficient; realistic orbital mechanics would require a separate, explicitly validated physics model.
+- `js/mission-engine.js`: deterministic fixed-step arcade flight state, attitude and thrust, horizontal and vertical dynamics, invented atmospheric resistance/heat, fuel, autopilot, procedural terrain and landing assessment.
+- `js/mission-renderer.js`: procedural expanding planet, guidance gates, atmosphere effects, yaw-aware perspective terrain, landing marker and HUD. Terrain height is shared with the engine; distant silhouettes are illustrative.
+- `js/mission.js`: telemetry, keyboard and multi-touch controls, time scaling, pause, reset, full screen and mission assessment.
+- `css/mission.css`: responsive flight-console design, extending the original stylesheet.
+- `demo.html`, `js/descent-engine.js`, `js/descent-renderer.js` and `js/descent.js`: the original demonstration.
 
 ## Tests
 
 From the repository root:
 
 ```sh
-node --test test/test_orbital_descent.js
+node --test test/test_orbital_descent.js test/test_orbital_mission.js
 node --test test/*.js
 ```
 
-Automated tests exercise the timing, telemetry consistency, projection, gate ordering, clipping, sphere rotation and seeded starfield. Visual quality and interaction also require browser acceptance testing.
+The original 16 tests verify animation timing, telemetry, clipping and geometry. The 26 mission tests cover fixed-step dynamics, phase progression, attitude controls, thrust and fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
 
 MIT — Bond & Pollard Ltd, 2026 (original implementation only).

@@ -1,0 +1,57 @@
+.shell{max-width:1390px;padding:16px 20px 20px}.mission-header nav{display:flex;justify-content:space-between;gap:16px;font-size:.9rem}
+.mission-header h1{margin:10px 0 0}.mission-header>p:last-child{margin:4px 0 15px;font-size:.93rem;max-width:none}
+.flight-console{background:#050c14;border:2px solid #386b90;border-radius:10px;overflow:hidden;box-shadow:0 12px 46px #0005;color:var(--cyan);font-family:ui-monospace,Consolas,monospace}
+.flight-console .instruments{grid-template-columns:minmax(0,1fr) 222px}
+.flight-console .screen canvas{background:#030912;max-height:100%;object-fit:contain}
+.mission-telemetry{padding:12px;justify-content:space-between;gap:7px}
+.mission-telemetry dl{gap:5px}.mission-telemetry dl div{padding:0 0 6px}
+.mission-telemetry dd{font-size:1.04rem;font-weight:600;line-height:1.25}
+.mission-telemetry small{display:block;color:#a4bdcf;font-size:.67rem;line-height:1.35;margin-top:2px}
+.mission-telemetry progress{display:block;width:100%;height:7px;accent-color:#a7e6bd;margin-top:4px}
+#heat-bar{accent-color:#e5aa78}#heat-bar.hot{accent-color:#ff704c}
+.control-deck{padding:12px 15px;border-top:1px solid #386487;background:linear-gradient(#102134,#0a1624);display:grid;gap:12px}
+.flight-actions{display:flex;gap:7px;flex-wrap:wrap}
+.flight-console button,.flight-console select{font:600 .82rem/1.2 system-ui,sans-serif;border:1px solid #54778d;border-radius:5px;min-height:36px;padding:8px 11px;background:#20354a;color:#dcebf2;cursor:pointer}
+.flight-console button:hover:not(:disabled){border-color:#b7e4fb;background:#29465b}
+.flight-console button:disabled{opacity:.46;cursor:default}
+.flight-console button.primary{background:#a8e5db;color:#0e2b2e;border-color:#c2f9eb;font-weight:750;min-width:124px}
+.flight-console button[aria-pressed="true"]{background:#16473f;color:#ceffe0;border-color:#71b8a0}
+.flight-console button.pressed{background:#467e85;border-color:#effffb}
+.pilot-inputs{display:grid;grid-template-columns:repeat(3,minmax(95px,1fr)) minmax(135px,1.5fr) auto;align-items:end;gap:10px}
+.axis-control{display:grid;gap:4px;min-width:0}.axis-control>span,.throttle{font-size:.72rem;color:#c1d7e3;font-weight:600}
+.axis-control>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}.axis-control button{padding:6px;touch-action:none;user-select:none;white-space:nowrap}
+.throttle{display:grid;grid-template-columns:1fr auto;gap:4px}.throttle input{width:100%;grid-column:1/-1;accent-color:#93e1ce;height:36px;margin:0;cursor:ew-resize}
+.throttle output{font-variant-numeric:tabular-nums;color:#a8f2c1}kbd{font:600 .72em ui-monospace,Consolas,monospace;padding:2px 4px;background:#0c1b2b;border-radius:3px;color:#c1e4f3}
+.flight-options{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;color:#b6cbd6;font-size:.72rem}
+.flight-options label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.flight-options select{min-height:29px;padding:3px 6px;font-size:.75rem}
+.flight-options input{accent-color:#a7e5d7;margin:0;width:16px;height:16px}#status{flex:1;text-align:right;min-width:150px;color:#d0eadc}
+.result{padding:10px 12px;background:#102b2e;border:1px solid #508d7b;border-radius:6px;color:#ccf3d7}
+.result.failed{background:#3c2527;border-color:#b47369;color:#ffcebb}.result h2{font-size:1rem;margin:0 0 4px}.result p{font-size:.82rem;margin:0;line-height:1.5}
+.mission-notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:14px 0;color:var(--muted)}
+.mission-notes h2{font-size:1rem;color:var(--text);margin:0 0 4px}.mission-notes p{font-size:.85rem;margin:0}
+.flight-console:fullscreen,.flight-console.expanded{display:flex;flex-direction:column;width:100%;height:100%;border-radius:0;padding:0;justify-content:center;overflow:auto}
+.flight-console.expanded{position:fixed;inset:0;z-index:1000}
+.flight-console:fullscreen .instruments,.flight-console.expanded .instruments{flex:1;min-height:0}
+.flight-console:fullscreen .screen,.flight-console.expanded .screen{min-height:0}
+.flight-console:fullscreen .screen canvas,.flight-console.expanded .screen canvas{height:100%;width:100%;min-height:0}
+.flight-console:fullscreen .mission-telemetry,.flight-console.expanded .mission-telemetry{overflow:auto}
+@media(max-width:760px){
+ .shell{padding:10px}.mission-header h1{font-size:2rem}.mission-header>p:last-child{font-size:.82rem}
+ .flight-console .instruments{grid-template-columns:1fr}.mission-telemetry{padding:8px;gap:5px}.mission-telemetry dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 7px}
+ .mission-telemetry dt{font-size:.56rem}.mission-telemetry dd{font-size:.79rem}.mission-telemetry small{font-size:.6rem}.mission-telemetry .system{padding:4px}.mission-telemetry .system span{display:inline;margin-left:8px}
+ .control-deck{padding:8px;gap:8px}.flight-console button{font-size:.7rem;padding:6px 8px;min-height:35px}.flight-console button.primary{min-width:0}
+ .pilot-inputs{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.throttle{grid-column:1/3}.level{grid-column:3}
+ .flight-options{gap:6px 9px;font-size:.66rem}#status{flex-basis:100%;text-align:left;min-width:0}
+ .mission-notes{grid-template-columns:1fr;gap:10px}.mission-notes p{font-size:.8rem}.mission-notes h2{font-size:.9rem}
+ .flight-console:fullscreen .instruments,.flight-console.expanded .instruments{grid-template-rows:minmax(0,1fr) auto}
+}
+@media(max-height:650px) and (min-width:620px) and (orientation:landscape){
+ .flight-console:fullscreen .instruments,.flight-console.expanded .instruments{grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:minmax(0,1fr)}
+ .flight-console:fullscreen .mission-telemetry dl,.flight-console.expanded .mission-telemetry dl{grid-template-columns:1fr 1fr}
+ .flight-console:fullscreen .mission-telemetry,.flight-console.expanded .mission-telemetry{padding:5px;gap:2px}.flight-console:fullscreen .mission-telemetry dd,.flight-console.expanded .mission-telemetry dd{font-size:.69rem}
+ .flight-console:fullscreen .control-deck,.flight-console.expanded .control-deck{padding:6px;gap:5px}.flight-console:fullscreen .pilot-inputs,.flight-console.expanded .pilot-inputs{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(100px,1.4fr) auto}
+ .flight-console:fullscreen .throttle,.flight-console.expanded .throttle,.flight-console:fullscreen .level,.flight-console.expanded .level{grid-column:auto}
+ .flight-console:fullscreen .axis-control button,.flight-console.expanded .axis-control button{min-height:28px;padding:3px}
+ .flight-console:fullscreen .flight-actions button,.flight-console.expanded .flight-actions button{min-height:26px;padding:4px}
+}
