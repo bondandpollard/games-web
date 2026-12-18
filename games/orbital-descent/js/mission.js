@@ -35,7 +35,8 @@
         set('heat',fixed(s.heat,1)+'%');$('heat-bar').value=s.heat;$('heat-bar').classList.toggle('hot',s.heat>80);
         $('progress').value=t.progress*100;set('progress-text','APPROACH '+fixed(t.progress*100)+'%');
         if(document.activeElement!==$('throttle'))$('throttle').value=fixed(s.throttle*100);
-        set('thrust-value',fixed(s.throttle*100)+'%');$('throttle').disabled=finished;
+        set('thrust-value',s.approachLimited?fixed(s.throttle*100)+'% → '+fixed(s.effectiveThrottle*100)+'%':fixed(s.throttle*100)+'%');$('throttle').disabled=finished;
+        $('thrust-value').title=s.approachLimited?'Requested → applied thrust (approach assist active)':'Requested thrust';
         set('autopilot',s.autopilot?'Autopilot on (P)':'Autopilot off (P)');$('autopilot').setAttribute('aria-pressed',String(s.autopilot));$('autopilot').disabled=finished;
         $('start').disabled=!ready&&!finished;set('start',finished?'Fly again':'Start descent');
         $('pause').disabled=!running&&!paused;set('pause',paused?'Resume':'Pause');
@@ -50,6 +51,7 @@
         else if(paused)status('Flight paused.');
         else if(s.heat>=82)status('Warning: heat load approaching limit.');
         else if(s.fuel<=10)status('Warning: low fuel.');
+        else if(s.approachLimited)status('Approach assist · thrust limited to maintain descent.');
         else if(t.phase==='FINAL DESCENT'&&s.down>E.targetSpeed(s.altitude)+9)status('Warning: descent too fast. Increase thrust.');
         else status(s.autopilot?t.phase+' · automatic guidance':t.phase+' · manual guidance');
         R.render(ctx,s,{guidance:$('guidance').checked,scanlines:$('scanlines').checked});

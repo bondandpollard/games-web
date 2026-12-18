@@ -14,7 +14,7 @@ Fly from orbital approach to a safe touchdown in landing zone LZ-01. This is a s
 4. **Final descent:** the view transitions towards the ground. Reduce vertical and lateral speed and keep the craft level.
 5. **Touchdown:** receive a landing assessment. A successful landing ends the mission and reveals the surface horizon.
 
-Autopilot is engaged by default but can be disengaged at any time by manual controls or the autopilot switch. It controls attitude, thrust and lateral position to attempt a safe touchdown, using the same angular-rate state rather than snapping the attitude when engaged. It is not invulnerable and cannot guarantee recovery from an arbitrary unsafe flight state.
+Manual approach assist automatically limits applied thrust when excessive thrust would otherwise stop or reverse descent above the final landing phase. The throttle displays requested → applied values when limiting, and the status display indicates that approach assist is active. The assist retains the requested throttle and releases at final descent (450 m above the landing datum), allowing hovering, climbing and landing corrections. Autopilot is engaged by default but can be disengaged at any time by manual controls or the autopilot switch. It controls attitude, thrust and lateral position to attempt a safe touchdown, using the same angular-rate state rather than snapping the attitude when engaged. It is not invulnerable and cannot guarantee recovery from an arbitrary unsafe flight state.
 
 ## Controls
 
@@ -58,6 +58,6 @@ node --test test/test_orbital_descent.js test/test_orbital_mission.js test/test_
 node --test test/*.js
 ```
 
-The original 16 tests verify animation timing, telemetry, clipping and geometry. The 34 mission tests cover fixed-step dynamics, phase progression, attitude controls, angular momentum and damping, thrust and fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Eight controller tests exercise the keyboard mapping, arrow-key aliases, independent simultaneous inputs, release, the P autopilot toggle and pause in a simulated DOM. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
+The original 16 tests verify animation timing, telemetry, clipping and geometry. The 39 mission tests cover fixed-step dynamics, phase progression, attitude controls, angular momentum and damping, thrust, approach-assist limiting, fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Nine controller tests exercise the keyboard mapping, arrow-key aliases, independent simultaneous inputs, release, the P autopilot toggle and pause in a simulated DOM. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
 
 MIT — Bond & Pollard Ltd, 2026 (original implementation only).

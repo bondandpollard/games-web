@@ -26,3 +26,8 @@ test('axes can be controlled simultaneously and independently released',()=>{con
 test('manual input disengages autopilot and P re-engages and toggles it',()=>{const {s,down,up,el}=setup();assert.ok(s.autopilot);down('KeyX');assert.equal(s.autopilot,false);up('KeyX');down('KeyP');assert.equal(s.autopilot,true);assert.match(el.get('autopilot').textContent,/on \(P\)/);down('KeyP');assert.equal(s.autopilot,false);});
 test('old W Q E O shortcuts do not change flight state',()=>{const {s,down}=setup();for(const key of ['KeyW','KeyQ','KeyE','KeyO'])assert.equal(down(key),false);assert.equal(s.autopilot,true);assert.deepEqual(s.input,{pitch:0,roll:0,yaw:0,thrust:0});});
 test('space pauses and resumes, clearing held axes',()=>{const {s,down}=setup();down('KeyX');down('Space');assert.equal(s.mode,'paused');assert.equal(s.input.pitch,0);down('Space');assert.equal(s.mode,'flying');});
+test('approach limiter shows requested and applied thrust and an active message',()=>{
+    const {s,el}=setup();E.throttle(s,1);s.down=E.minimumApproachSpeed(s.altitude);E.advance(s,.25);
+    el.get('guidance').listeners.change();assert.ok(s.approachLimited);
+    assert.match(el.get('thrust-value').textContent,/100% → \d+%/);assert.match(el.get('status').textContent,/Approach assist/);
+});

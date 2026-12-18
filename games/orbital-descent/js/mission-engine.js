@@ -54,7 +54,7 @@
     function create(autopilot=true){
         return {mode:'ready',autopilot:!!autopilot,altitude:START_ALT,down:185,
             x:460,z:-330,vx:0,vz:0,pitch:0,roll:0,yaw:0,
-            pitchRate:0,rollRate:0,yawRate:0,throttle:.24,
+            pitchRate:0,rollRate:0,yawRate:0,throttle:.24,effectiveThrottle:.24,approachLimited:false,
             fuel:100,heat:0,peakHeat:0,time:0,accumulator:0,input:emptyInput(),result:null};
     }
     function phase(s){
@@ -86,6 +86,18 @@
         s.autopilot=false;s.pitch=0;s.roll=0;s.pitchRate=0;s.rollRate=0;return true;
     }
     function targetSpeed(alt){return Math.min(205,Math.sqrt(Math.max(0,alt)*9),Math.max(2.4,2.4+alt*.095));}
+    // Fictional approach assist: maintain a positive closing rate above the
+    // final descent phase, without forcibly changing the craft's velocity.
+    function minimumApproachSpeed(alt){return alt<=FINAL_ALT?0:clamp(targetSpeed(alt)*.18,7,32);}
+    function appliedThrottle(s,drag,verticalFactor){
+        if(s.fuel<=0)return 0;
+        if(s.autopilot||s.altitude<=FINAL_ALT)return s.throttle;
+        const floor=minimumApproachSpeed(s.altitude);
+        // Limit applied thrust as descent approaches the speed floor. The
+        // player's requested throttle is retained when the limiter releases.
+        const maxLift=GRAVITY-drag+1.45*(s.down-floor);
+        return Math.min(s.throttle,clamp(maxLift/(MAX_THRUST*verticalFactor),0,1));
+    }
     function autoPilot(s,dt,d,drag){
         const vTarget=targetSpeed(s.altitude);
         // Position control in world coordinates, then rotate into the craft frame.
@@ -107,7 +119,7 @@
         const why=reason||(landed?'SAFE LANDING':offset>PAD_RADIUS?'MISSED LANDING ZONE':s.down>5.5?'HARD LANDING':horizontal>4?'EXCESS LATERAL SPEED':'EXCESS TILT');
         const score=landed?Math.max(0,Math.round(1000+5*s.fuel-35*s.down-10*horizontal-offset-3*tilt-2*s.peakHeat)):0;
         s.result={success:landed,reason:why,score,touchdownSpeed:Math.max(0,s.down),horizontal,offset,tilt,fuel:s.fuel,peakHeat:s.peakHeat,time:s.time};
-        s.mode=landed?'landed':'failed';s.input=emptyInput();s.throttle=0;
+        s.mode=landed?'landed':'failed';s.input=emptyInput();s.throttle=0;s.effectiveThrottle=0;s.approachLimited=false;
         s.pitchRate=0;s.rollRate=0;s.yawRate=0;
     }
     function tick(s,dt){
@@ -120,10 +132,13 @@
             manualAttitude(s,dt);
             s.throttle=clamp(s.throttle+s.input.thrust*.42*dt,0,1);
         }
-        const thrust=s.fuel>0?MAX_THRUST*s.throttle:0;
-        s.fuel=Math.max(0,s.fuel-(thrust/MAX_THRUST)*.74*dt);
         const p=s.pitch*DEG,r=s.roll*DEG,y=s.yaw*DEG;
-        const lift=thrust*Math.cos(p)*Math.cos(r);
+        const verticalFactor=Math.cos(p)*Math.cos(r);
+        s.effectiveThrottle=appliedThrottle(s,drag,verticalFactor);
+        s.approachLimited=!s.autopilot&&s.altitude>FINAL_ALT&&s.fuel>0&&s.effectiveThrottle<s.throttle-.005;
+        const thrust=MAX_THRUST*s.effectiveThrottle;
+        s.fuel=Math.max(0,s.fuel-(thrust/MAX_THRUST)*.74*dt);
+        const lift=thrust*verticalFactor;
         const lateral=thrust*Math.sin(r)*Math.cos(p),forward=thrust*Math.sin(p);
         const damping=.018+.045*d;
         s.vx+=(lateral*Math.cos(y)+forward*Math.sin(y)-s.vx*damping)*dt;
@@ -150,5 +165,5 @@
             horizontal:Math.hypot(s.vx,s.vz),offset:Math.hypot(s.x,s.z),
             progress:clamp(1-s.altitude/START_ALT,0,1),phase:phase(s),density:density(s.altitude)};
     }
-    return {START_ALT,ENTRY_ALT,SURFACE_ALT,FINAL_ALT,PAD_RADIUS,GRAVITY,MAX_THRUST,STEP,DEG,ANGULAR_RESPONSE,ANGULAR_DAMPING,clamp,lerp,smooth,wrap,terrain,create,phase,density,planetRadius,start,pause,auto,axis,throttle,level,targetSpeed,advance,telemetry};
+    return {START_ALT,ENTRY_ALT,SURFACE_ALT,FINAL_ALT,PAD_RADIUS,GRAVITY,MAX_THRUST,STEP,DEG,ANGULAR_RESPONSE,ANGULAR_DAMPING,clamp,lerp,smooth,wrap,terrain,create,phase,density,planetRadius,start,pause,auto,axis,throttle,level,targetSpeed,minimumApproachSpeed,advance,telemetry};
 });

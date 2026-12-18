@@ -76,3 +76,28 @@ test('free rotation is deterministic across frame partitions',()=>{
     E.advance(a,1);for(let i=0;i<100;i++)E.advance(b,.01);
     assert.ok(Math.abs(a.yaw-b.yaw)<1e-8);assert.ok(Math.abs(a.yawRate-b.yawRate)<1e-8);
 });
+
+test('full manual thrust cannot reverse the initial approach',()=>{
+    const s=fly(false);E.throttle(s,1);let old=s.altitude;
+    for(let i=0;i<60;i++){E.advance(s,.5);assert.ok(s.down>0);assert.ok(s.altitude<old);old=s.altitude;}
+    assert.ok(s.approachLimited);assert.ok(s.effectiveThrottle<s.throttle);assert.equal(s.throttle,1);
+});
+test('approach assist regulates applied thrust smoothly and consumes fuel only for applied thrust',()=>{
+    const s=fly(false);s.down=E.minimumApproachSpeed(s.altitude);E.throttle(s,1);
+    const fuel=s.fuel;E.advance(s,1);assert.ok(s.approachLimited);
+    assert.ok(s.down>=E.minimumApproachSpeed(s.altitude)-1e-8);
+    assert.ok(s.effectiveThrottle>0&&s.effectiveThrottle<.5);assert.ok(fuel-s.fuel<.5);
+});
+test('approach assist is not engaged at ordinary low manual thrust',()=>{
+    const s=fly(false);E.throttle(s,.15);E.advance(s,1);assert.equal(s.approachLimited,false);assert.equal(s.effectiveThrottle,.15);
+});
+test('the limiter releases during final descent, allowing a climb',()=>{
+    const s=nearGround({altitude:200,down:5,throttle:1});
+    const before=s.altitude;E.advance(s,1);assert.equal(s.approachLimited,false);
+    assert.equal(s.effectiveThrottle,1);assert.ok(s.down<0);assert.ok(s.altitude>before);
+});
+test('approach assist keeps positive closing speed during surface approach',()=>{
+    const s=nearGround({altitude:900,down:20,throttle:1});
+    let before=s.altitude;for(let i=0;i<10;i++){E.advance(s,1);assert.ok(s.altitude<before);assert.ok(s.down>0);before=s.altitude;}
+    assert.ok(s.altitude>E.FINAL_ALT);assert.ok(s.approachLimited);
+});
