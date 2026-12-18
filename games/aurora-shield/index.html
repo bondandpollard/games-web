@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071221">
+    <meta name="description" content="Protect polar energy stations from a comet shower in Aurora Shield, an original retro arcade game.">
+    <title>Aurora Shield | Retro Arcade</title>
+    <link rel="stylesheet" href="css/shield.css">
+    <script defer src="js/shield-engine.js"></script>
+    <script defer src="js/shield.js"></script>
+</head>
+<body>
+<main>
+    <header class="page-header">
+        <a class="back" href="../../index.html">← Retro Arcade</a>
+        <div class="heading">
+            <div>
+                <h1>Aurora <span>Shield</span></h1>
+                <p>Protect the polar stations from the comet shower.</p>
+            </div>
+            <div class="actions">
+                <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+            </div>
+        </div>
+    </header>
+    <section class="cabinet" id="cabinet" aria-label="Aurora Shield arcade game">
+        <div class="hud">
+            <div class="metric"><span>Score</span><strong id="score">000000</strong></div>
+            <div class="metric"><span>Wave</span><strong id="wave">—</strong></div>
+            <div class="metric energy"><span>Shield energy <b id="energy-value">100%</b></span>
+                <div id="energy-meter" class="meter" role="progressbar" aria-label="Shield energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="energy-bar"></i></div>
+            </div>
+            <div class="metric"><span>Stations</span><strong id="stations">4 / 4</strong></div>
+            <div class="metric best"><span>Best</span><strong id="best">000000</strong></div>
+        </div>
+        <div class="screen">
+            <canvas id="field" width="960" height="540" tabindex="0" role="application" aria-label="Comet shower playfield. Aim with arrows or pointer, activate shield with Space or tap."></canvas>
+            <div id="overlay" class="overlay">
+                <div class="message">
+                    <p id="message-tag" class="message-tag">POLAR STATION NETWORK</p>
+                    <h2 id="message-title">AURORA SHIELD</h2>
+                    <p id="message-text">Four stations. One shield network.<br>Keep the lights on through the comet storm.</p>
+                    <button type="button" id="primary" class="primary">Start game</button>
+                </div>
+            </div>
+        </div>
+        <div class="toolbar">
+            <div class="legend"><span><i class="comet"></i> Comet</span><span><i class="spark"></i> Fast spark</span><span><i class="crystal"></i> Crystal · two hits</span></div>
+            <div class="game-actions">
+                <button id="fullscreen" type="button">Full screen</button>
+                <button id="pause" type="button" disabled>Pause</button>
+                <button id="restart" type="button" disabled>Restart</button>
+            </div>
+        </div>
+        <p class="readout" id="status" role="status" aria-live="polite">Ready — press Start game or Enter.</p>
+    </section>
+    <section class="instructions" aria-label="How to play">
+        <div><h2>Controls</h2><p><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> or move the pointer to aim. <kbd>Space</kbd>, click or tap to place a shield. <kbd>P</kbd> pauses. <kbd>Enter</kbd> starts or continues.</p></div>
+        <div><h2>Survive the storm</h2><p>Each pulse costs 28 energy and expands into a shield. Energy slowly regenerates. Catch several fragments in one pulse for combo points. Violet crystals need two pulses. Stations have two integrity points, and one damaged surviving station is repaired after each wave.</p></div>
+    </section>
+    <footer>Original game and artwork · © 2026 Bond &amp; Pollard Ltd</footer>
+</main>
+</body>
+</html>
