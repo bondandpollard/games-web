@@ -6,7 +6,7 @@ Retro Arcade is a collection of browser games, educational demonstrations and cr
 
 ## Play online
 
-Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 33 applications: 31 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
+Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 34 applications: 32 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
 
 | Application / documentation | Run online |
 | --- | --- |
@@ -36,6 +36,7 @@ Play online at <https://bondandpollard.github.io/games-web/>. The collection con
 | [Positron Invaders](games/positron-invaders/README.md) | [Open](https://bondandpollard.github.io/games-web/games/positron-invaders/) |
 | [Print Studio](games/print-studio/README.md) | [Open](https://bondandpollard.github.io/games-web/games/print-studio/) |
 | [River Crossing](games/river-crossing/README.md) | [Open](https://bondandpollard.github.io/games-web/games/river-crossing/) |
+| [River Rush](games/river-rush/README.md) | [Open](https://bondandpollard.github.io/games-web/games/river-rush/) |
 | [Screensavers](games/screensavers/README.md) | [Open](https://bondandpollard.github.io/games-web/games/screensavers/) |
 | [Sketch](games/sketch/README.md) | [Open](https://bondandpollard.github.io/games-web/games/sketch/) |
 | [Space Odyssey](games/space-odyssey/README.md) | [Open](https://bondandpollard.github.io/games-web/games/space-odyssey/) |
