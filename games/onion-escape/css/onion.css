@@ -39,3 +39,11 @@ button.primary:hover{background:#ffe1a0}
 footer{font-size:.72rem;text-align:center;color:var(--muted);margin-top:8px}
 @media(max-width:600px){.cabinet{padding:12px 10px}.heading{margin:14px 0 10px}.tagline{display:none}.hud>div{padding:6px 2px}.hud span{font-size:.62rem;letter-spacing:.02em}.screen{border-width:2px}.status{font-size:.78rem;min-height:2.9em}.controls{gap:6px;align-items:center}.instructions{font-size:.71rem;line-height:1.35}.actions button{font-size:.75rem;padding:6px 9px}.dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)}}
 @media(max-width:335px){.controls{flex-wrap:wrap}.dpad{margin-inline:auto}}
+
+/* The matching seed icon makes the objective recognisable before the first hop. */
+.mission{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:680px;margin:0 auto 7px;min-height:30px;padding:4px 8px;background:#18281f;border:1px solid var(--border);border-radius:4px;color:var(--green)}
+.mission>strong{font-size:clamp(.7rem,2.6vw,1rem)}
+.mission-objective{display:flex;align-items:center;gap:5px;font-size:clamp(.66rem,2.2vw,.85rem);font-weight:bold;color:var(--gold);text-align:right}
+#seed-icon{width:24px;height:24px;aspect-ratio:1;flex:none;image-rendering:pixelated}
+.mission-objective[data-open="true"]{color:#c8f692}
+@media(max-width:380px){.mission{padding:3px 5px;gap:3px}#seed-icon{width:20px;height:20px}}

@@ -67,7 +67,7 @@ Choose an application below to read its documentation or open it directly. Of th
 | [Asteroid Storm](games/asteroid-storm/README.md) | An enhanced reimagining of the classic asteroid challenge. | [Open](https://bondandpollard.github.io/games-web/games/asteroid-storm/) |
 | [Starfighter: Operation Eclipse](games/star-fighter/README.md) | A 3D cockpit arcade adventure, from launch to the journey home. | [Open](https://bondandpollard.github.io/games-web/games/star-fighter/) |
 | [Onion Salon](games/onion-salon/README.md) | Give colourful onion customers makeovers in a playful game imagined by Iana and developed with AI assistance. | [Open](https://bondandpollard.github.io/games-web/games/onion-salon/) |
-| [Onion Escape](games/onion-escape/README.md) | Help a little onion dodge garden hazards, gather three golden seeds and unlock the escape gate. An idea by Iana. | [Open](https://bondandpollard.github.io/games-web/games/onion-escape/) |
+| [Onion Escape](games/onion-escape/README.md) | Help a little onion escape four colourful gardens, collecting glowing golden seeds while dodging carts, cats, chickens and the onion farmer. An idea by Iana. | [Open](https://bondandpollard.github.io/games-web/games/onion-escape/) |
 | [Orbital Descent](games/orbital-descent/README.md) | Fly from orbit through atmospheric entry to a rocky landing; damped pitch, roll and yaw, thrust, approach assist and autopilot. [Original demonstration](https://bondandpollard.github.io/games-web/games/orbital-descent/demo.html). | [Open](https://bondandpollard.github.io/games-web/games/orbital-descent/) |
 
 ### Retro Art Studio
@@ -120,6 +120,8 @@ node --test test/*.js
 **Regression test results — 18 December 2026:** 961 tests passed across all 53 test files, with zero failures and zero skips (Node.js 24, repository snapshot `a531ad0`). Orbital Descent accounts for 64 of these tests, including its original demonstration, descent mission and flight controls.
 
 **Onion Escape demo validation — 18 December 2026:** 975 tests passed across 54 test files (the preceding validation snapshot plus the 14 new Onion Escape tests), with zero failures and zero skips.
+
+**Onion Escape four-garden validation — 18 December 2026:** 983 tests passed across 54 test files (the preceding regression snapshot plus eight additional Onion Escape tests), with zero failures and zero skips. All four garden layouts passed timed safe-route verification at their entry and capped difficulty.
 
 Desktop and mobile browser acceptance testing complements the automated suite. Verify application-specific functionality, controls, visual layouts and audio in real browsers whenever changes are made.
 

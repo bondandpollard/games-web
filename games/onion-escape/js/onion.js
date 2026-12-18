@@ -4,7 +4,7 @@
     const E = window.OnionEscape, s = E.createGame();
     const $ = id => document.getElementById(id);
     const canvas = $('field'), ctx = canvas.getContext('2d');
-    const T = 40, W = canvas.width, H = canvas.height;
+    const T = 40, W = canvas.width;
     const sprites = {
         onion: [
             '.......gg.......',
@@ -64,18 +64,98 @@
             '...kwwk..kwwk...',
             '...kkkk..kkkk...',
             '................'
+        ],
+        cat: [
+            '..........o..o..',
+            '.oo.......oyyo..',
+            '.ob.......oyyo..',
+            '.ob......oyyyyo.',
+            '.oo.....oykykyo.',
+            '..oo..ooyyyyyyo.',
+            '...ooooyoyypyo..',
+            '...ooyyyyyyyoo..',
+            '...oysyoyyoyo...',
+            '....oooooooo....',
+            '....oo..oo......',
+            '....ss..ss......'
+        ],
+        farmer: [
+            '.....yyyyy......',
+            '....yyyyyyy.....',
+            '..sssssssssss...',
+            '...yyyyyyyyy....',
+            '....yfkykf......',
+            '....fffffff.....',
+            '....ffsssff.....',
+            '...aafffffaa....',
+            '..faaadddaaaf...',
+            '..faadddddaaf...',
+            '..faadddddaaf...',
+            '....ddyddd......',
+            '....dddddd......',
+            '....dd..dd......',
+            '....dd..dd......',
+            '...kkk..kkk.....'
+        ],
+        chicken: [
+            '..........rr....',
+            '.........rww....',
+            '.........wwkwy..',
+            '........wwwwyr..',
+            '..ww...wwwww....',
+            '..www.wwwwww....',
+            '...wwwwcwccc....',
+            '...wwwccccww....',
+            '....wwwwwww.....',
+            '.....wwwww......',
+            '.....y..y.......',
+            '....yy.yy.......'
+        ],
+        seed: [
+            '......kk....',
+            '.....kyk....',
+            '....kyyk....',
+            '...kyyykk...',
+            '..kywyyyk...',
+            '..kywyyyyk..',
+            '.kyyyyyyyk..',
+            '.kyyyyoyyk..',
+            '.kyyyyoyyk..',
+            '..kyyyyok...',
+            '...kkkkk....',
+            '............'
         ]
     };
-    const palette = { g:'#478c43',l:'#93d35a',s:'#a5673d',o:'#df9950',y:'#ffda87',
-        w:'#fff6d8',k:'#202921',p:'#d48aab',b:'#8b5539' };
-    function rect(x,y,w,h,c) {
-        ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+    const palette = { g:'#478c43',l:'#93d35a',s:'#a5673d',o:'#df9950',y:'#ffda69',
+        w:'#fff6d8',k:'#27231f',p:'#d48aab',b:'#8b5539',f:'#ffc38f',
+        a:'#b86a3e',d:'#5796cf',r:'#e76b50',c:'#d9cdbc' };
+    const THEMES = {
+        vegetable: { grass:['#315638','#365d3c'], fleck:'#527d46', leaf:'#729a51',
+            hedge:'#244829', hedgeTop:'#38643c', hedgeLeaf:'#51894a', soil:'#704d39',
+            animal:'#59743e', wet:'#715139', track:'#765843', speck:'#987154',
+            edge:'#252f24', flower:'#e8bc62', blossom:'#d9a2c3', spawn:'#466e40' },
+        cottage: { grass:['#234f58','#295e60'], fleck:'#498779', leaf:'#79a7a1',
+            hedge:'#203f4e', hedgeTop:'#305d68', hedgeLeaf:'#74ac9e', soil:'#615c72',
+            animal:'#4c6d69', wet:'#545271', track:'#625b72', speck:'#87899c',
+            edge:'#243940', flower:'#f2b4e9', blossom:'#e49dca', spawn:'#397d80' },
+        farm: { grass:['#786538','#806e39'], fleck:'#ad9a50', leaf:'#b7a654',
+            hedge:'#504628', hedgeTop:'#7b6738', hedgeLeaf:'#a08c4a', soil:'#80503e',
+            animal:'#786d41', wet:'#765143', track:'#825e49', speck:'#b18b61',
+            edge:'#483d28', flower:'#ffa86d', blossom:'#fff0aa', spawn:'#948344' },
+        moonlight: { grass:['#273b62','#304569'], fleck:'#56678a', leaf:'#8591be',
+            hedge:'#202d51', hedgeTop:'#35466d', hedgeLeaf:'#697ba4', soil:'#4d4566',
+            animal:'#474a68', wet:'#3b5073', track:'#574663', speck:'#7d7394',
+            edge:'#242b47', flower:'#c6c8ff', blossom:'#a9d5f6', spawn:'#4c6095' }
+    };
+    function rect(x,y,w,h,c,context=ctx) {
+        context.fillStyle=c;
+        context.fillRect(Math.round(x),Math.round(y),Math.round(x+w)-Math.round(x),Math.round(y+h)-Math.round(y));
     }
-    function sprite(name,x,y,scale=2,flip=false) {
-        const rows=sprites[name];
-        const width=rows[0].length;
+    function spriteWidth(name) { return Math.max(...sprites[name].map(row=>row.length)); }
+    function sprite(name,x,y,scale=2,flip=false,context=ctx) {
+        const rows=sprites[name], width=spriteWidth(name);
         rows.forEach((row,j)=>[...row].forEach((c,i)=>{
-            if(c!=='.')rect(x+(flip?width-1-i:i)*scale,y+j*scale,scale,scale,palette[c]);
+            if(c!=='.')rect(x+(flip?width-1-i:i)*scale,y+j*scale,scale,scale,palette[c],context);
         }));
     }
     function label(str,x,y,color='#e8dfac',size=10,align='center') {
@@ -90,58 +170,80 @@
         rect(x+3,y+3,2,2,'#ffdf79');
     }
     function garden() {
+        const layout=E.gardenFor(s.level), theme=THEMES[layout.theme];
         for(let row=0;row<E.ROWS;row++) {
-            const y=row*T;
-            let base=row===0?'#263c25':row===8?'#704d39':row===6?'#59743e':
-                row===4?'#715139':row===2?'#765843':'#315638';
+            const y=row*T, lane=layout.lanes.find(l=>l.row===row);
+            const base=row===0?theme.hedge:row===layout.sprinkler.row?theme.wet:
+                lane?.type==='cart'||lane?.type==='farmer'?theme.soil:
+                lane?.type==='snail'?theme.track:lane?theme.animal:theme.grass[0];
             rect(0,y,W,T,base);
             if(row===0){
                 for(let col=0;col<E.COLS;col++){
-                    if(col===E.GATE)continue;
-                    let x=col*T;rect(x,y+4,T,30,'#244829');rect(x+2,y+6,T-4,22,'#38643c');
-                    for(let j=0;j<4;j++)leaf(x+3+j*9,y+9+(j%2)*6,'#51894a');
+                    if(col===s.gate)continue;
+                    const x=col*T;
+                    rect(x,y+4,T,30,theme.hedge);rect(x+2,y+6,T-4,22,theme.hedgeTop);
+                    for(let j=0;j<4;j++)leaf(x+3+j*9,y+9+(j%2)*6,theme.hedgeLeaf);
                 }
-                const x=E.GATE*T, open=E.countSeeds(s)===3;
-                rect(x,y,T,T,open?'#bca470':'#70523c');
-                rect(x+2,y+3,4,34,'#e1bc69');rect(x+34,y+3,4,34,'#e1bc69');
-                if(!open){for(let j=0;j<4;j++)rect(x+6+j*8,y+8,4,25,'#b48a4d');
-                    rect(x+6,y+14,28,4,'#f0c96b');rect(x+17,y+19,7,8,'#f7d677');
-                    rect(x+19,y+22,3,4,'#403427');
-                }else{rect(x+12,y+15,16,4,'#fff0b0');rect(x+18,y+9,4,16,'#fff0b0');}
+                const x=s.gate*T, open=E.countSeeds(s)===3;
+                rect(x,y,T,T,open?'#466c42':'#594633');
+                rect(x+2,y+3,4,34,open?'#c1fa93':'#e1bc69');
+                rect(x+34,y+3,4,34,open?'#c1fa93':'#e1bc69');
+                if(!open){
+                    for(let j=0;j<4;j++)rect(x+6+j*8,y+8,4,25,'#b48a4d');
+                    rect(x+6,y+14,28,4,'#f0c96b');
+                    // A visible padlock, not just a colour change.
+                    rect(x+15,y+19,10,9,'#fff0a0');rect(x+17,y+15,6,5,'#fff0a0');
+                    rect(x+19,y+17,2,3,'#483824');rect(x+19,y+22,2,4,'#483824');
+                }else{
+                    rect(x+17,y+13,6,20,'#d6ff9d');rect(x+12,y+13,16,5,'#d6ff9d');
+                    rect(x+15,y+9,10,4,'#d6ff9d');rect(x+18,y+5,4,4,'#d6ff9d');
+                }
                 continue;
             }
             for(let col=0;col<E.COLS;col++){
                 const x=col*T;
                 if(row%2===1){
-                    rect(x,y,T,T,(col+row)%2?'#365d3c':'#315638');
+                    rect(x,y,T,T,theme.grass[(col+row)%2]);
                     for(let j=0;j<3;j++){
-                        const dx=(col*17+j*13+row*7)%34,dy=3+(col*11+j*7)%27;
-                        rect(x+dx,y+dy,3,2,'#527d46');
+                        const dx=(col*17+j*13+row*7+s.level*3)%34,dy=3+(col*11+j*7)%27;
+                        rect(x+dx,y+dy,3,2,theme.fleck);
                     }
-                    if((col+row)%4===0)flower(x+8,y+9,row===9?'#d9a2c3':'#e8bc62');
-                    if((col*3+row)%5===0)leaf(x+25,y+22,'#729a51');
+                    if((col+row)%4===0)flower(x+8,y+9,row===9?theme.blossom:theme.flower);
+                    if((col*3+row)%5===0)leaf(x+25,y+22,theme.leaf);
+                    // Moonlight glints, flower beds and warm crop furrows give each scene character.
+                    if(layout.theme==='moonlight'&&(col+2*row)%5===0)rect(x+26,y+8,2,2,'#deefff');
+                    if(layout.theme==='farm'&&row!==9&&(col+row)%3===0){
+                        rect(x+2,y+31,14,2,'#c2a459');rect(x+5,y+34,16,1,'#b49455');
+                    }
+                    if(layout.theme==='cottage'&&(col+row)%3===1){
+                        rect(x+5,y+25,5,4,'#ba9ecf');rect(x+11,y+27,3,3,'#c8aed6');
+                    }
                 }else{
-                    rect(x+5,y+6,8,2,row===6?'#809b58':'#987154');
-                    rect(x+25,y+25,8,2,row===6?'#809b58':'#987154');
-                    rect(x+16,y+14,3,2,row===6?'#4c6438':'#513e30');
+                    rect(x+5,y+6,8,2,theme.speck);rect(x+25,y+25,8,2,theme.speck);
+                    rect(x+16,y+14,3,2,theme.edge);
+                    if(lane?.type==='cart'||lane?.type==='farmer')rect(x+1,y+34,38,1,theme.edge);
                 }
             }
-            if(row%2===0){rect(0,y,W,2,'#252f24');rect(0,y+T-2,W,2,'#252f24');}
+            if(row%2===0){rect(0,y,W,2,theme.edge);rect(0,y+T-2,W,2,theme.edge);}
         }
-        // Garden labels mark safe and hazardous strips without covering the play field.
-        label('ESCAPE',E.GATE*T+20,51,'#f4df9a',10);
-        const spawn=E.GATE*T;
-        rect(spawn+3,363,34,34,'#72974e');
-        rect(spawn+5,365,30,30,'#466e40');
+        const gateX=s.gate*T+20, open=E.countSeeds(s)===3;
+        rect(gateX-24,43,48,13,theme.hedge);
+        label(open?'OPEN!':'LOCKED',gateX,50,open?'#d6ff9d':'#ffe3a0',9);
+        const spawn=E.SPAWN*T;
+        rect(spawn+3,363,34,34,theme.leaf);
+        rect(spawn+5,365,30,30,theme.spawn);
     }
     function seed(p) {
         if(p.collected)return;
-        const x=p.col*T+20,y=p.row*T+20;
-        rect(x-10,y-2,20,4,'#bc823c');rect(x-7,y-6,14,12,'#e8b44a');
-        rect(x-3,y-10,6,20,'#e8b44a');rect(x-5,y-5,10,10,'#ffdc79');
-        rect(x-3,y-2,6,4,'#fff2b1');
-        const flicker=Math.floor(s.time*4+p.col)%2;
-        if(flicker){rect(x+10,y-11,3,3,'#fff2b1');rect(x-12,y+8,2,2,'#fff2b1');}
+        const x=p.col*T+20,y=p.row*T+20, pulse=Math.floor(s.time*4+p.col)%2;
+        // Dark medallion, contrasting golden outline, full-sized seed and sparkles.
+        rect(x-15,y-12,30,24,'#493c22');rect(x-12,y-15,24,30,'#493c22');
+        rect(x-13,y-10,26,20,'#c58f3d');rect(x-10,y-13,20,26,'#c58f3d');
+        rect(x-10,y-10,20,20,'#745123');
+        sprite('seed',x-15,y-15,2.5);
+        const c=pulse?'#fff6bd':'#ffe179';
+        rect(x+12,y-15,3,8,c);rect(x+10,y-12,7,3,c);
+        rect(x-16,y+11,5,2,c);rect(x-14,y+9,2,6,c);
     }
     function sprinkler(p) {
         const x=p.col*T+20,y=p.row*T+20;
@@ -168,8 +270,8 @@
         s.seeds.forEach(seed); E.sprinklers(s).forEach(sprinkler);
         for(const h of E.hazards(s)) {
             // Draw an extra copy on each edge so wrapped hazards never pop in.
-            const scale=h.type==='cart'?3.5:h.type==='snail'?2.5:2;
-            const width=sprites[h.type][0].length*scale;
+            const scale=Math.min(h.width*T/spriteWidth(h.type),36/sprites[h.type].length);
+            const width=spriteWidth(h.type)*scale;
             for(const shift of [-W,0,W]){
                 const x=h.x*T-width/2+shift, y=h.row*T+(T-sprites[h.type].length*scale)/2;
                 sprite(h.type,x,y,scale,h.direction<0);
@@ -206,13 +308,19 @@
         show('score',String(s.score).padStart(5,'0'));show('best',String(best).padStart(5,'0'));
         show('lives',s.lives);show('seeds',E.countSeeds(s)+' / 3');
         show('level',String(s.level).padStart(2,'0'));show('status',s.message);
+        show('garden-name',E.gardenFor(s.level).name);
+        const remaining=3-E.countSeeds(s);
+        show('objective',remaining===0?'Gate open! Head to the top':
+            'Collect '+remaining+' golden seed'+(remaining===1?'':'s'));
+        const objective=$('objective').parentElement;
+        if(objective)objective.setAttribute('data-open',String(remaining===0));
         $('overlay').hidden=s.mode==='playing';
         $('pause').disabled=!['playing','paused'].includes(s.mode);
         show('pause',s.mode==='paused'?'Resume':'Pause');
         const options={
-            ready:['GET READY','Escape the garden!','Collect three golden seeds and make it to the garden gate. Watch out for carts, rabbits, sprinklers and snails!','Start game'],
+            ready:['GET READY','Escape the garden!','Collect the three glowing golden seeds to open the gate. Each garden has different cheeky obstacles!','Start game'],
             paused:['TAKE A BREAK','Paused','Your little onion is safe.','Resume'],
-            cleared:['GARDEN COMPLETE','You escaped!','Brilliant! You earned 500 bonus points. The next garden is a little faster.','Next garden'],
+            cleared:['GARDEN COMPLETE','You escaped!','Brilliant! You earned 500 bonus points. Next: '+E.gardenFor(s.level+1).name+'.','Next garden'],
             gameover:['GAME OVER','Oh, little onion!','You scored '+s.score+' points. Try again and beat your best!','Play again']
         };
         if(options[s.mode]){
@@ -254,5 +362,7 @@
         last=now;sync();draw();requestAnimationFrame(frame);
     }
     // No sound until the first user interaction.
+    const icon=$('seed-icon'), iconCtx=icon.getContext('2d');
+    sprite('seed',0,0,2,false,iconCtx);
     s.event=null;sync();draw();requestAnimationFrame(frame);
 })();

@@ -27,14 +27,21 @@
         <div><span>Seeds</span><strong id="seeds">0 / 3</strong></div>
         <div><span>Garden</span><strong id="level">01</strong></div>
     </div>
+    <div class="mission">
+        <strong id="garden-name">Vegetable Patch</strong>
+        <div class="mission-objective">
+            <canvas id="seed-icon" width="24" height="24" aria-hidden="true"></canvas>
+            <span id="objective">Collect 3 golden seeds</span>
+        </div>
+    </div>
     <section class="play-area" aria-label="Onion Escape game">
         <div class="screen">
-            <canvas id="field" width="520" height="400" aria-label="Garden with paths, moving garden hazards, golden seeds and escape gate"></canvas>
+            <canvas id="field" width="520" height="400" aria-label="Garden with paths, moving hazards, glowing golden seeds and escape gate"></canvas>
             <div id="overlay" class="overlay">
                 <div class="panel">
                     <p class="panel-label" id="overlay-label">GET READY</p>
                     <h2 id="overlay-title">Escape the garden!</h2>
-                    <p id="overlay-text">Collect three golden seeds and make it to the garden gate. Watch out for carts, rabbits, sprinklers and snails!</p>
+                    <p id="overlay-text">Collect the three glowing golden seeds to open the gate. Each garden has different cheeky obstacles!</p>
                     <button class="primary" id="primary" type="button">Start game</button>
                 </div>
             </div>
