@@ -20,12 +20,12 @@ Autopilot is engaged by default but can be disengaged at any time by manual cont
 
 | Control | Keyboard | Touch / mouse |
 | --- | --- | --- |
-| Pitch forwards / backwards | W / S or up / down | Hold pitch + / − |
-| Roll right / left | D / A or right / left | Hold roll + / − |
-| Yaw right / left | E / Q | Hold yaw + / − |
+| Pitch up / down | X / S or ↑ / ↓ | Hold pitch + / − |
+| Roll left / right | , / . or ← / → | Hold roll − / + |
+| Yaw left / right | A / D | Hold yaw − / + |
 | Increase / decrease thrust | + / − | Thrust slider |
 | Level pitch and roll | Z | Level |
-| Toggle autopilot | O | Autopilot |
+| Toggle autopilot | P | Autopilot |
 | Start / pause / resume | Space | Start descent / Pause / Resume |
 | Full screen | F | Full screen |
 
@@ -54,10 +54,10 @@ The earlier 60-second deterministic approach and four-second completion loop rem
 From the repository root:
 
 ```sh
-node --test test/test_orbital_descent.js test/test_orbital_mission.js
+node --test test/test_orbital_descent.js test/test_orbital_mission.js test/test_orbital_controls.js
 node --test test/*.js
 ```
 
-The original 16 tests verify animation timing, telemetry, clipping and geometry. The 26 mission tests cover fixed-step dynamics, phase progression, attitude controls, thrust and fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
+The original 16 tests verify animation timing, telemetry, clipping and geometry. The 26 mission tests cover fixed-step dynamics, phase progression, attitude controls, thrust and fuel, autopilot, safe and failed landings, heat, terrain, pause and invalid inputs. Eight controller tests exercise the keyboard mapping, arrow-key aliases, independent simultaneous inputs, release, the P autopilot toggle and pause in a simulated DOM. Visual quality and physical keyboard/touch interaction also require browser acceptance testing.
 
 MIT — Bond & Pollard Ltd, 2026 (original implementation only).

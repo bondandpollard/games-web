@@ -19,7 +19,7 @@
 <section id="flight-console" class="flight-console" aria-label="Orbital Descent flight console">
     <div class="console-head"><div><span class="led" aria-hidden="true"></span> DESCENT COMPUTER <span class="sub">/ OD-01</span></div><strong class="phase" id="phase">ORBITAL APPROACH</strong><span id="timer">T+ 00:00</span></div>
     <div class="instruments">
-        <div class="screen"><canvas id="view" width="1000" height="720" tabindex="0" aria-label="Spacecraft forward and landing view. Use W and S for pitch, A and D for roll, Q and E for yaw, plus and minus for thrust."></canvas></div>
+        <div class="screen"><canvas id="view" width="1000" height="720" tabindex="0" aria-label="Spacecraft forward and landing view. Use X to pitch up, S to pitch down, comma to roll left, period to roll right, A to yaw left and D to yaw right. Arrow keys also control pitch and roll. Plus and minus control thrust. P toggles autopilot."></canvas></div>
         <aside class="telemetry mission-telemetry">
             <div class="system">GUIDANCE <span id="guidance-mode">AUTOPILOT</span></div>
             <dl>
@@ -39,13 +39,13 @@
             <button id="start" class="primary">Start descent</button>
             <button id="pause" disabled>Pause</button>
             <button id="reset">Reset</button>
-            <button id="autopilot" aria-pressed="true">Autopilot on</button>
+            <button id="autopilot" aria-pressed="true">Autopilot on (P)</button>
             <button id="fullscreen">Full screen</button>
         </div>
         <div class="pilot-inputs">
-            <div class="axis-control"><span>Pitch</span><div><button type="button" data-axis="pitch" data-direction="-1" aria-label="Pitch backwards">− <kbd>S</kbd></button><button type="button" data-axis="pitch" data-direction="1" aria-label="Pitch forwards">+ <kbd>W</kbd></button></div></div>
-            <div class="axis-control"><span>Roll</span><div><button type="button" data-axis="roll" data-direction="-1" aria-label="Roll left">− <kbd>A</kbd></button><button type="button" data-axis="roll" data-direction="1" aria-label="Roll right">+ <kbd>D</kbd></button></div></div>
-            <div class="axis-control"><span>Yaw</span><div><button type="button" data-axis="yaw" data-direction="-1" aria-label="Yaw left">− <kbd>Q</kbd></button><button type="button" data-axis="yaw" data-direction="1" aria-label="Yaw right">+ <kbd>E</kbd></button></div></div>
+            <div class="axis-control"><span>Pitch</span><div><button type="button" data-axis="pitch" data-direction="-1" aria-label="Pitch down">− <kbd>S</kbd></button><button type="button" data-axis="pitch" data-direction="1" aria-label="Pitch up">+ <kbd>X</kbd></button></div></div>
+            <div class="axis-control"><span>Roll</span><div><button type="button" data-axis="roll" data-direction="-1" aria-label="Roll left">− <kbd>,</kbd></button><button type="button" data-axis="roll" data-direction="1" aria-label="Roll right">+ <kbd>.</kbd></button></div></div>
+            <div class="axis-control"><span>Yaw</span><div><button type="button" data-axis="yaw" data-direction="-1" aria-label="Yaw left">− <kbd>A</kbd></button><button type="button" data-axis="yaw" data-direction="1" aria-label="Yaw right">+ <kbd>D</kbd></button></div></div>
             <label class="throttle" for="throttle">Thrust <output id="thrust-value">24%</output><input type="range" min="0" max="100" step="1" value="24" id="throttle"></label>
             <button id="level" class="level">Level <kbd>Z</kbd></button>
         </div>
@@ -62,7 +62,7 @@
     <div class="console-foot"><span>DESTINATION: AURELIA / LANDING ZONE 01</span><span>FICTIONAL FLIGHT MODEL</span></div>
 </section>
 <section class="mission-notes">
-    <div><h2>Pilot controls</h2><p>Hold <kbd>W</kbd> / <kbd>S</kbd> to pitch, <kbd>A</kbd> / <kbd>D</kbd> to roll, <kbd>Q</kbd> / <kbd>E</kbd> to yaw. Use <kbd>+</kbd> / <kbd>−</kbd> or the throttle slider for thrust; <kbd>Z</kbd> levels pitch and roll. Hold the corresponding on-screen buttons on touch devices. Manual input disengages autopilot; the autopilot button or <kbd>O</kbd> re-engages it. <kbd>Space</kbd> pauses or resumes.</p></div>
+    <div><h2>Pilot controls</h2><p>Hold <kbd>X</kbd> / <kbd>S</kbd> to pitch up / down, <kbd>,</kbd> / <kbd>.</kbd> to roll left / right, and <kbd>A</kbd> / <kbd>D</kbd> to yaw left / right. The arrow keys also control pitch and roll. Use <kbd>+</kbd> / <kbd>−</kbd> or the throttle slider for thrust; <kbd>Z</kbd> levels pitch and roll. Hold the corresponding on-screen buttons on touch devices. Manual input disengages autopilot; the autopilot button or <kbd>P</kbd> re-engages it. <kbd>Space</kbd> pauses or resumes.</p></div>
     <div><h2>Mission</h2><p>Watch the planet grow, survive atmospheric entry, then guide the ship into the circular landing zone. Touch down with a low vertical and lateral speed and a nearly level ship. The target descent rate, fuel and heat instruments provide guidance. Use the original demonstration link to view the earlier continuous vector display.</p></div>
 </section>
 <footer>Original software · Bond &amp; Pollard Ltd, 2026 · No external services · Not a real navigation system</footer>

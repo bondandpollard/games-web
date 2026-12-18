@@ -6,9 +6,9 @@
     const buttons=[...document.querySelectorAll('[data-axis]')];
     let s=E.create(),last=null,frame=0,shownStatus='';
     const held=new Map(),pointers=new Map(),keys={
-        KeyW:['pitch',1],KeyS:['pitch',-1],ArrowUp:['pitch',1],ArrowDown:['pitch',-1],
-        KeyA:['roll',-1],KeyD:['roll',1],ArrowLeft:['roll',-1],ArrowRight:['roll',1],
-        KeyQ:['yaw',-1],KeyE:['yaw',1],Equal:['thrust',1],NumpadAdd:['thrust',1],
+        KeyX:['pitch',1],KeyS:['pitch',-1],ArrowUp:['pitch',1],ArrowDown:['pitch',-1],
+        Comma:['roll',-1],Period:['roll',1],ArrowLeft:['roll',-1],ArrowRight:['roll',1],
+        KeyA:['yaw',-1],KeyD:['yaw',1],Equal:['thrust',1],NumpadAdd:['thrust',1],
         Minus:['thrust',-1],NumpadSubtract:['thrust',-1]
     };
     const fixed=(v,n=0)=>Number(v).toFixed(n);
@@ -36,7 +36,7 @@
         $('progress').value=t.progress*100;set('progress-text','APPROACH '+fixed(t.progress*100)+'%');
         if(document.activeElement!==$('throttle'))$('throttle').value=fixed(s.throttle*100);
         set('thrust-value',fixed(s.throttle*100)+'%');$('throttle').disabled=finished;
-        set('autopilot',s.autopilot?'Autopilot on':'Autopilot off');$('autopilot').setAttribute('aria-pressed',String(s.autopilot));$('autopilot').disabled=finished;
+        set('autopilot',s.autopilot?'Autopilot on (P)':'Autopilot off (P)');$('autopilot').setAttribute('aria-pressed',String(s.autopilot));$('autopilot').disabled=finished;
         $('start').disabled=!ready&&!finished;set('start',finished?'Fly again':'Start descent');
         $('pause').disabled=!running&&!paused;set('pause',paused?'Resume':'Pause');
         $('level').disabled=!running;for(const b of buttons)b.disabled=!running;
@@ -109,7 +109,7 @@
         if(k&&s.mode==='flying'){e.preventDefault();if(!e.repeat){held.set(e.code,k);sync();update();}return;}
         if(e.repeat)return;
         if(e.code==='Space'){e.preventDefault();if(s.mode==='ready'||s.result)begin();else pause();}
-        else if(e.code==='KeyO')toggleAuto();else if(e.code==='KeyZ')level();else if(e.code==='KeyF')fullscreen();
+        else if(e.code==='KeyP')toggleAuto();else if(e.code==='KeyZ')level();else if(e.code==='KeyF')fullscreen();
     });
     window.addEventListener('keyup',e=>{if(held.delete(e.code))sync();});
     function autoPause(){clear();if(s.mode==='flying')pause();}
