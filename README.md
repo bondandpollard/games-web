@@ -6,7 +6,7 @@ Retro Arcade is a collection of browser games, educational demonstrations and cr
 
 ## Play online
 
-Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 34 applications: 32 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
+Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 35 applications: 33 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
 
 | Application / documentation | Run online |
 | --- | --- |
@@ -17,6 +17,7 @@ Play online at <https://bondandpollard.github.io/games-web/>. The collection con
 | [Biorhythms](games/biorhythms/README.md) | [Open](https://bondandpollard.github.io/games-web/games/biorhythms/) |
 | [Bug Zap](games/bugzap/README.md) | [Open](https://bondandpollard.github.io/games-web/games/bugzap/) |
 | [Clock](games/clock/README.md) | [Open](https://bondandpollard.github.io/games-web/games/clock/) |
+| [Crystal Caverns](games/crystal-caverns/README.md) | [Open](https://bondandpollard.github.io/games-web/games/crystal-caverns/) |
 | [Dodgems](games/dodgems/README.md) | [Open](https://bondandpollard.github.io/games-web/games/dodgems/) |
 | [Golf](games/golf/README.md) | [Open](https://bondandpollard.github.io/games-web/games/golf/) |
 | [Gomoku](games/gomoku/README.md) | [Open](https://bondandpollard.github.io/games-web/games/gomoku/) |
