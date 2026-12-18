@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172820">
+    <meta name="description" content="Help a little onion escape the garden in Iana's original retro arcade adventure.">
+    <title>Onion Escape | Retro Arcade</title>
+    <link rel="stylesheet" href="css/onion.css">
+    <script defer src="js/onion-engine.js"></script>
+    <script defer src="js/onion.js"></script>
+</head>
+<body>
+<main class="cabinet">
+    <header class="top">
+        <a class="back" href="../../index.html">◀ Retro Arcade</a>
+        <button id="sound" class="small" type="button" aria-pressed="true">Sound on</button>
+    </header>
+    <div class="heading">
+        <div><p class="eyebrow">IANA'S GARDEN ADVENTURE</p><h1>ONION <span>ESCAPE</span></h1></div>
+        <p class="tagline">Little onion. Big adventure.</p>
+    </div>
+    <div class="hud" aria-label="Game statistics">
+        <div><span>Score</span><strong id="score">00000</strong></div>
+        <div><span>Best</span><strong id="best">00000</strong></div>
+        <div><span>Lives</span><strong id="lives">3</strong></div>
+        <div><span>Seeds</span><strong id="seeds">0 / 3</strong></div>
+        <div><span>Garden</span><strong id="level">01</strong></div>
+    </div>
+    <section class="play-area" aria-label="Onion Escape game">
+        <div class="screen">
+            <canvas id="field" width="520" height="400" aria-label="Garden with paths, moving garden hazards, golden seeds and escape gate"></canvas>
+            <div id="overlay" class="overlay">
+                <div class="panel">
+                    <p class="panel-label" id="overlay-label">GET READY</p>
+                    <h2 id="overlay-title">Escape the garden!</h2>
+                    <p id="overlay-text">Collect three golden seeds and make it to the garden gate. Watch out for carts, rabbits, sprinklers and snails!</p>
+                    <button class="primary" id="primary" type="button">Start game</button>
+                </div>
+            </div>
+        </div>
+        <p class="status" id="status" aria-live="polite">Collect the three golden seeds, then find the gate.</p>
+        <div class="controls">
+            <div class="instructions">
+                <p><strong>Move:</strong> arrow keys / W A S D</p>
+                <p><strong>Pause:</strong> P or the pause button</p>
+                <div class="actions"><button type="button" id="pause" disabled>Pause</button><button type="button" id="restart">Restart</button></div>
+            </div>
+            <div class="dpad" aria-label="Touch movement controls">
+                <button type="button" id="up" aria-label="Move up">▲</button>
+                <button type="button" id="left" aria-label="Move left">◀</button>
+                <button type="button" id="down" aria-label="Move down">▼</button>
+                <button type="button" id="right" aria-label="Move right">▶</button>
+            </div>
+        </div>
+    </section>
+    <footer>Original idea by Iana · Bond &amp; Pollard Ltd · 2026</footer>
+</main>
+</body>
+</html>

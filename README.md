@@ -2,7 +2,7 @@
 
 Classic arcade gameplay. Free to play. Straight from your browser.
 
-Retro Arcade is a collection of **36 browser applications** by Ian Bond and Bond & Pollard Ltd, spanning restored Acorn Electron games, original retro arcade games, educational demonstrations, scientific visualisations and creative tools.
+Retro Arcade is a collection of **37 browser applications** by Ian Bond and Bond & Pollard Ltd, spanning restored Acorn Electron games, original retro arcade games, educational demonstrations, scientific visualisations and creative tools.
 
 The collection celebrates the era of the Acorn Electron and other early home computers, combining the spirit of 1970s and 1980s computing with modern HTML, CSS and JavaScript.
 
@@ -10,7 +10,7 @@ The collection celebrates the era of the Acorn Electron and other early home com
 
 **[Open Retro Arcade](https://bondandpollard.github.io/games-web/)**
 
-Choose an application below to read its documentation or open it directly. Of the 36 applications, 34 are hosted in this repository and two original restorations are hosted in their own repositories. The catalogue follows the six collections on the live Arcade menu.
+Choose an application below to read its documentation or open it directly. Of the 37 applications, 35 are hosted in this repository and two original restorations are hosted in their own repositories. The catalogue follows the six collections on the live Arcade menu.
 
 ### Ian Bond Originals
 
@@ -67,6 +67,7 @@ Choose an application below to read its documentation or open it directly. Of th
 | [Asteroid Storm](games/asteroid-storm/README.md) | An enhanced reimagining of the classic asteroid challenge. | [Open](https://bondandpollard.github.io/games-web/games/asteroid-storm/) |
 | [Starfighter: Operation Eclipse](games/star-fighter/README.md) | A 3D cockpit arcade adventure, from launch to the journey home. | [Open](https://bondandpollard.github.io/games-web/games/star-fighter/) |
 | [Onion Salon](games/onion-salon/README.md) | Give colourful onion customers makeovers in a playful game imagined by Iana and developed with AI assistance. | [Open](https://bondandpollard.github.io/games-web/games/onion-salon/) |
+| [Onion Escape](games/onion-escape/README.md) | Help a little onion dodge garden hazards, gather three golden seeds and unlock the escape gate. An idea by Iana. | [Open](https://bondandpollard.github.io/games-web/games/onion-escape/) |
 | [Orbital Descent](games/orbital-descent/README.md) | Fly from orbit through atmospheric entry to a rocky landing; damped pitch, roll and yaw, thrust, approach assist and autopilot. [Original demonstration](https://bondandpollard.github.io/games-web/games/orbital-descent/demo.html). | [Open](https://bondandpollard.github.io/games-web/games/orbital-descent/) |
 
 ### Retro Art Studio
@@ -117,6 +118,8 @@ node --test test/*.js
 ```
 
 **Regression test results — 18 December 2026:** 961 tests passed across all 53 test files, with zero failures and zero skips (Node.js 24, repository snapshot `a531ad0`). Orbital Descent accounts for 64 of these tests, including its original demonstration, descent mission and flight controls.
+
+**Onion Escape demo validation — 18 December 2026:** 975 tests passed across 54 test files (the preceding validation snapshot plus the 14 new Onion Escape tests), with zero failures and zero skips.
 
 Desktop and mobile browser acceptance testing complements the automated suite. Verify application-specific functionality, controls, visual layouts and audio in real browsers whenever changes are made.
 
