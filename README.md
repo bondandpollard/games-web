@@ -58,7 +58,7 @@ Choose an application below to read its documentation or open it directly. Of th
 | Application / documentation | Description | Play online |
 | --- | --- | --- |
 | [Golf](games/golf/README.md) | Play eighteen randomly generated holes with up to five players. | [Open](https://bondandpollard.github.io/games-web/games/golf/) |
-| [Turbo Circuit](games/turbo-circuit/README.md) | Race through five colourful environments against traffic and the clock. | [Open](https://bondandpollard.github.io/games-web/games/turbo-circuit/) |
+| [Turbo Circuit](games/turbo-circuit/README.md) | Race through five colourful environments at up to 300 km/h, with rivals approaching from ahead and behind and a responsive synthesised engine note. | [Open](https://bondandpollard.github.io/games-web/games/turbo-circuit/) |
 
 ### New and Enhanced Games
 
@@ -122,6 +122,8 @@ node --test test/*.js
 **Onion Escape demo validation — 18 December 2026:** 975 tests passed across 54 test files (the preceding validation snapshot plus the 14 new Onion Escape tests), with zero failures and zero skips.
 
 **Onion Escape four-garden validation — 18 December 2026:** 983 tests passed across 54 test files (the preceding regression snapshot plus eight additional Onion Escape tests), with zero failures and zero skips. All four garden layouts passed timed safe-route verification at their entry and capped difficulty.
+
+**Turbo Circuit performance validation — 18 December 2026:** 996 tests passed across 55 test files (the preceding regression snapshot plus 13 additional Turbo Circuit simulation and audio tests), with zero failures and zero skips.
 
 Desktop and mobile browser acceptance testing complements the automated suite. Verify application-specific functionality, controls, visual layouts and audio in real browsers whenever changes are made.
 
