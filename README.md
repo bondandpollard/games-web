@@ -6,7 +6,7 @@ Retro Arcade is a collection of browser games, educational demonstrations and cr
 
 ## Play online
 
-Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 35 applications: 33 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
+Play online at <https://bondandpollard.github.io/games-web/>. The collection contains 36 applications: 34 hosted in this repository and two separately hosted original restorations (Asteroid and Star Wars). Select an application name for its source documentation, or the adjacent link to launch it in your browser. Asteroid Storm, Starfighter: Operation Eclipse and Onion Salon were consolidated into this repository on 17 December 2026; their original standalone repositories have been retired.
 
 | Application / documentation | Run online |
 | --- | --- |
@@ -30,6 +30,7 @@ Play online at <https://bondandpollard.github.io/games-web/>. The collection con
 | [Mutant Swarm](games/mutant-swarm/README.md) | [Open](https://bondandpollard.github.io/games-web/games/mutant-swarm/) |
 | [Onion Salon](games/onion-salon/README.md) | [Open](https://bondandpollard.github.io/games-web/games/onion-salon/) |
 | [Orbital Descent](games/orbital-descent/README.md) | [Open](https://bondandpollard.github.io/games-web/games/orbital-descent/) |
+| [Paddle Battle](games/paddle-battle/README.md) | [Open](https://bondandpollard.github.io/games-web/games/paddle-battle/) |
 | [Patterns](games/patterns/README.md) | [Open](https://bondandpollard.github.io/games-web/games/patterns/) |
 | [Photon Patrol](games/photon-patrol/README.md) | [Open](https://bondandpollard.github.io/games-web/games/photon-patrol/) |
 | [Piano](games/piano/README.md) | [Open](https://bondandpollard.github.io/games-web/games/piano/) |

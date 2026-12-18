@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#302721">
+    <meta name="description" content="Paddle Battle, a monochrome TV-style bat-and-ball game for one or two local players.">
+    <title>Paddle Battle | Retro Arcade</title>
+    <link rel="stylesheet" href="css/paddle.css">
+    <script defer src="js/paddle-engine.js"></script>
+    <script defer src="js/paddle.js"></script>
+</head>
+<body>
+<main>
+    <header>
+        <a class="back" href="../../index.html">← Retro Arcade</a>
+        <h1>Paddle <span>Battle</span></h1>
+        <p>A flick of the dial, a square ball and the unmistakable bleep of television tennis.</p>
+    </header>
+    <section class="television" id="television" aria-label="Paddle Battle television game">
+        <div class="picture-group">
+            <div class="picture" id="picture">
+                <canvas id="field" width="800" height="600" tabindex="0" role="application" aria-label="Monochrome bat-and-ball court. Control the left paddle with W and S. In two-player mode use Up and Down for the right paddle. Drag or use the paddle sliders."></canvas>
+                <div class="scanlines" id="scanlines" aria-hidden="true"></div>
+            </div>
+            <div class="picture-caption">
+                <span id="left-label">PLAYER 1</span>
+                <span id="rally">RALLY 00</span>
+                <span id="right-label">COMPUTER</span>
+            </div>
+        </div>
+        <aside class="panel" aria-label="Game controls">
+            <div class="speaker" aria-hidden="true"></div>
+            <div class="settings">
+                <label>Players<select id="players"><option value="one">1 · Computer</option><option value="two">2 · Local</option></select></label>
+                <div class="pair">
+                    <label>Game<select id="rule"><option value="tv">TV Tennis</option><option value="spin">Spin Rally</option></select></label>
+                    <label>First to<select id="target"><option>5</option><option selected>7</option><option>11</option></select></label>
+                </div>
+                <label>Difficulty<select id="difficulty"><option value="gentle">Gentle</option><option selected value="normal">Normal</option><option value="expert">Expert</option></select></label>
+            </div>
+            <div class="switches">
+                <label class="switch"><input id="sound" type="checkbox"><span>Sound</span></label>
+                <label class="switch"><input id="crt" type="checkbox" checked><span>TV picture</span></label>
+            </div>
+            <div class="actions">
+                <button id="primary" type="button" class="primary">Start match</button>
+                <div class="pair"><button id="pause" type="button" disabled>Pause</button><button id="restart" type="button" disabled>Reset</button></div>
+                <button id="fullscreen" type="button">Full screen</button>
+            </div>
+            <div class="speaker small-speaker" aria-hidden="true"></div>
+        </aside>
+        <div class="controllers">
+            <label class="dial"><span>Player 1 <b>W / S</b></span><input type="range" id="left-dial" min="0" max="100" value="50" aria-label="Player 1 paddle position"></label>
+            <p class="readout" id="status" role="status" aria-live="polite">Ready — choose players and start.</p>
+            <label class="dial"><span id="right-dial-label">Computer <b>↑ / ↓</b></span><input type="range" id="right-dial" min="0" max="100" value="50" aria-label="Player 2 paddle position" disabled></label>
+        </div>
+    </section>
+    <section class="instructions">
+        <div><h2>Play</h2><p>Use <kbd>W</kbd> / <kbd>S</kbd> for Player 1 and <kbd>↑</kbd> / <kbd>↓</kbd> for Player 2. In single-player games the arrow keys also control Player 1. Move the pointer up and down the screen or drag the paddle-position controls. Two players can drag on their respective halves of a touchscreen simultaneously.</p></div>
+        <div><h2>Game settings</h2><p>TV Tennis uses simple discrete rebound angles. Spin Rally lets paddle movement affect the rebound. The ball accelerates during a rally. Choose five, seven or eleven points to win. <kbd>P</kbd> pauses and <kbd>Enter</kbd> starts or plays again.</p></div>
+    </section>
+    <footer>Original game · © 2026 Bond &amp; Pollard Ltd</footer>
+</main>
+</body>
+</html>
